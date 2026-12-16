@@ -615,54 +615,61 @@ STR Контракты 2,6 % / Объявления  2,6 %
     $('badgeTotal').textContent = `${issueToday} / ${issueMonth} (${fmtPct(issuePctMonth)})`;
     $('badgeContracts').textContent = `${num('contractTotalToday')} / ${contractTotalMonth}`;
 
-    // ---------- HTML (жирные строки) ----------
-    const b = (s) => `<b>${s}</b>`;
+    // ---------- HTML: каждая строка отдельно, жирные через <b> ----------
+    const esc = s => String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+
+    const b = (s) => `<b>${esc(s)}</b>`;
+    const n = (s) => esc(s);
+
     const H = [];
-    H.push('АСП КСШ');
+    H.push(n('АСП КСШ'));
     H.push(b(fmtDate($('date').value)));
     H.push(b(`SR ${fmtPct(srToday)}/${fmtPct(srMonth)}`));
     H.push(b(`Выдачи итого - ${issueToday}/${issueMonth} (${fmtPct(issuePctMonth)})`));
-    H.push(`АСП Онлайн - ${num('aspOnlineToday')}/${aspOnlineMonth}`);
-    H.push(`Мультибренд - ${num('multiToday')}/${multiMonth}`);
-    H.push(`Baic - ${num('baicToday')}/${baicMonth}`);
+    H.push(n(`АСП Онлайн - ${num('aspOnlineToday')}/${aspOnlineMonth}`));
+    H.push(n(`Мультибренд - ${num('multiToday')}/${multiMonth}`));
+    H.push(n(`Baic - ${num('baicToday')}/${baicMonth}`));
     H.push(b(`Каптив АСП - ${num('captivToday')}/${captivMonth}`));
-    H.push(' ----------------------------');
+    H.push(n(' ----------------------------'));
     H.push(b(`Сбор ВД АСП + Каптив –  ${fmtMoney(vdAspTotal)}`));
     H.push(b(`ВД на 1 авто – ${fmtMoney(vdPerAsp)}`));
     H.push(b(`Сбор ВД Мультибренд – ${fmtMoney(vdMulti)}`));
     H.push(b(`ВД на 1 авто – ${fmtMoney(vdPerMulti)}`));
     H.push(b(`Сбор ВД Итого –  ${fmtMoney(vdTotal)}`));
     H.push(b(`ВД на 1 авто – ${fmtMoney(vdPerTotal)}`));
-    H.push(' ----------------------------');
+    H.push(n(' ----------------------------'));
     H.push(b(`Контракты итого: ${num('contractTotalToday')}/${contractTotalMonth}`));
-    H.push(`АСП Онлайн - ${num('cAspToday')}/${cAspMonth}`);
-    H.push(`Мультибренд - ${num('cMultiToday')}/${cMultiMonth}`);
-    H.push(`Baic - ${num('cBaicToday')}/${cBaicMonth}`);
-    H.push(`Отказы - ${num('cRefToday')}/${cRefMonth}`);
-    H.push(`Авто под контрактом – ${num('underContract')}`);
-    H.push(' ----------------------------');
-    H.push('ТИ и приемка:');
+    H.push(n(`АСП Онлайн - ${num('cAspToday')}/${cAspMonth}`));
+    H.push(n(`Мультибренд - ${num('cMultiToday')}/${cMultiMonth}`));
+    H.push(n(`Baic - ${num('cBaicToday')}/${cBaicMonth}`));
+    H.push(n(`Отказы - ${num('cRefToday')}/${cRefMonth}`));
+    H.push(n(`Авто под контрактом – ${num('underContract')}`));
+    H.push(n(' ----------------------------'));
+    H.push(n('ТИ и приемка:'));
     H.push(b(`Принято ТИ - ${tiToday}/${tiMonth} (${tiPctMonth}%)`));
-    H.push('---------------------------');
-    H.push(`Авто в продаже онлайн - ${fmtInt(onlineCars)}`);
-    H.push(`STR Контракты ${fmtPctComma(strContracts)} / Объявления  ${fmtPctComma(strAds)}`);
-    H.push('----------------------------');
-    H.push(`Вх. звонки - ${num('inCallsToday')}/${inCallsMonth}`);
-    H.push(`Эл. обр. - ${num('inEmailsToday')}/${inEmailsMonth}`);
-    H.push(`Визиты - ${num('inVisitsToday')}/${inVisitsMonth}`);
-    H.push(`Встречи со звонка - ${num('inMeetingsToday')}/${inMeetingsMonth}`);
-    H.push(`Диагностики ${num('inDiagToday')}/${inDiagMonth}`);
+    H.push(n('---------------------------'));
+    H.push(n(`Авто в продаже онлайн - ${fmtInt(onlineCars)}`));
+    H.push(n(`STR Контракты ${fmtPctComma(strContracts)} / Объявления  ${fmtPctComma(strAds)}`));
+    H.push(n('----------------------------'));
+    H.push(n(`Вх. звонки - ${num('inCallsToday')}/${inCallsMonth}`));
+    H.push(n(`Эл. обр. - ${num('inEmailsToday')}/${inEmailsMonth}`));
+    H.push(n(`Визиты - ${num('inVisitsToday')}/${inVisitsMonth}`));
+    H.push(n(`Встречи со звонка - ${num('inMeetingsToday')}/${inMeetingsMonth}`));
+    H.push(n(`Диагностики ${num('inDiagToday')}/${inDiagMonth}`));
 
     const pos = positiveItems.filter(t => t && t.trim().length > 0);
     if(pos.length > 0){
-      H.push('');
-      H.push('Позитив');
-      pos.forEach((t, i) => H.push(`${i+1}. ${t}`));
+      H.push(n(''));
+      H.push(n('Позитив'));
+      pos.forEach((t, i) => H.push(n(`${i+1}. ${t}`)));
     }
 
-    $('output').innerHTML = H.join('\n');
+    $('output').innerHTML = H.join('<br>');
 
-    // ---------- plain-текст (для копирования) ----------
+    // ---------- plain-текст ----------
     const P = [];
     P.push('АСП КСШ');
     P.push(fmtDate($('date').value));
@@ -707,7 +714,7 @@ STR Контракты 2,6 % / Объявления  2,6 %
   }
 
   // ---------- СОХРАНЕНИЕ ----------
-  const STORAGE_KEY = 'asp_kssh_report_v27';
+  const STORAGE_KEY = 'asp_kssh_report_v28';
   const fields = [
     'monthPlan',
     'date','onlineCars',
@@ -770,20 +777,23 @@ STR Контракты 2,6 % / Объявления  2,6 %
 
     $('addPositiveBtn').addEventListener('click', addPositive);
 
-    // ---------- КОПИРОВАНИЕ С СОХРАНЕНИЕМ HTML (жирного) ----------
+    // ---------- КОПИРОВАНИЕ: HTML + plain, с переносами ----------
     $('copyBtn').addEventListener('click', async () => {
-      const html = $('output').innerHTML;
       const plain = window.__reportPlain || $('output').innerText;
+
+      // HTML-версия: каждая строка — отдельный <div>, переносы сохраняются
+      const htmlLines = $('output').innerHTML.split('<br>');
+      const htmlBody = htmlLines.map(l => `<div>${l || '&nbsp;'}</div>`).join('');
+      const htmlDoc = `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="font-family: Arial, sans-serif; font-size: 13px; line-height: 1.5;">${htmlBody}</body></html>`;
 
       try{
         if (navigator.clipboard && window.ClipboardItem) {
           const item = new ClipboardItem({
-            'text/html': new Blob([html], {type: 'text/html'}),
+            'text/html': new Blob([htmlDoc], {type: 'text/html'}),
             'text/plain': new Blob([plain], {type: 'text/plain'})
           });
           await navigator.clipboard.write([item]);
         } else {
-          // fallback: выделяем содержимое .out и копируем как rich-text
           const range = document.createRange();
           range.selectNodeContents($('output'));
           const sel = window.getSelection();
@@ -795,7 +805,6 @@ STR Контракты 2,6 % / Объявления  2,6 %
         $('copyBtn').textContent = 'Скопировано ✓';
         setTimeout(() => $('copyBtn').textContent = 'Скопировать', 1500);
       }catch(e){
-        // ещё один fallback — plain
         const ta = document.createElement('textarea');
         ta.value = plain; document.body.appendChild(ta);
         ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
