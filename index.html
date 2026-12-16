@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Вечерний отчёт — АСП КСШ</title>
+<style>
+  :root{
+    --bg:#f6f1ea;
+    --panel:#fffaf3;
+    --panel2:#f3ebe0;
+    --line:#e6dccd;
+    --txt:#2e2620;
+    --muted:#8a7b6c;
+    --accent:#8b5e3c;
+    --accent2:#6f4a2e;
+    --ok:#6f8a5a;
+    --warn:#b8894b;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(80,60,40,.05), 0 10px 28px rgba(80,60,40,.08);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--txt);
+    font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size:14px; line-height:1.45;
+  }
+  .wrap{max-width:1280px; margin:0 auto; padding:30px 18px 64px;}
+  h1{font-size:22px; margin:0 0 4px; letter-spacing:.2px; font-weight:800; color:var(--txt)}
+  .sub{color:var(--muted); font-size:13px; margin-bottom:24px}
+  .layout{display:grid; grid-template-columns: 1fr 440px; gap:22px; align-items:start}
+  @media(max-width:1000px){ .layout{grid-template-columns:1fr} }
+
+  .card{
+    background:var(--panel); border:1px solid var(--line);
+    border-radius:var(--radius); padding:18px; margin-bottom:18px;
+    box-shadow:var(--shadow);
+  }
+  .card h2{
+    font-size:12.5px; text-transform:uppercase; letter-spacing:.9px;
+    color:var(--accent); margin:0 0 14px; font-weight:800;
+  }
+  .grid{display:grid; gap:10px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:1fr 1fr 1fr}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:600px){ .g2,.g3,.g4{grid-template-columns:1fr 1fr} }
+
+  label{display:block; font-size:12px; color:var(--muted); margin-bottom:5px; letter-spacing:.2px}
+  input[type=text], input[type=number], input[type=date], textarea{
+    width:100%; background:var(--panel2); border:1px solid var(--line);
+    color:var(--txt); border-radius:11px; padding:9px 11px; font-size:13.5px;
+    outline:none; transition:border-color .15s, box-shadow .15s, background .15s;
+    font-variant-numeric: tabular-nums;
+  }
+  input::placeholder, textarea::placeholder{ color:#b7a99a }
+  input:hover, textarea:hover{ background:#fffaf3 }
+  input:focus, textarea:focus{
+    border-color:var(--accent); background:#fffaf3;
+    box-shadow:0 0 0 3px rgba(139,94,60,.15);
+  }
+  input[type=date]{color-scheme:light}
+
+  textarea{
+    font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size:12.5px;
+    min-height:260px; resize:vertical; line-height:1.55;
+    scrollbar-width: thin; scrollbar-color: #d8cbb8 transparent;
+  }
+  textarea::-webkit-scrollbar,
+  .out::-webkit-scrollbar{ width:7px; height:7px; }
+  textarea::-webkit-scrollbar-track,
+  .out::-webkit-scrollbar-track{ background: transparent; }
+  textarea::-webkit-scrollbar-thumb,
+  .out::-webkit-scrollbar-thumb{ background: #d8cbb8; border-radius: 4px; }
+  textarea::-webkit-scrollbar-thumb:hover,
+  .out::-webkit-scrollbar-thumb:hover{ background: #c2b39c; }
+  .out{ scrollbar-width: thin; scrollbar-color: #d8cbb8 transparent; }
+
+  .row-head{
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:12px; color:var(--muted); margin-bottom:6px;
+  }
+  .row-head b{color:var(--txt)}
+
+  .preview{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px; position:sticky; top:16px; box-shadow:var(--shadow);
+  }
+  .preview h3{
+    font-size:12px; text-transform:uppercase; letter-spacing:1px;
+    color:var(--muted); margin:0 0 12px; font-weight:800;
+  }
+  .out{
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-size:12.6px; white-space:pre-wrap; word-break:break-word;
+    background:#fbf6ee; border:1px solid var(--line); border-radius:12px;
+    padding:14px; color:#3a2f25; line-height:1.65; min-height:200px;
+    max-height:70vh; overflow:auto;
+  }
+  .actions{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap}
+  button{
+    background:var(--accent); color:#fff8ef; border:none; border-radius:11px;
+    padding:10px 15px; font-weight:700; font-size:12.5px; cursor:pointer;
+    transition:background .15s, transform .05s, box-shadow .15s;
+    box-shadow:0 1px 0 rgba(255,255,255,.25) inset, 0 2px 6px rgba(80,60,40,.15);
+  }
+  button:hover{ background:var(--accent2) }
+  button:active{ transform:translateY(1px) }
+  button.ghost{
+    background:transparent; color:var(--txt); border:1px solid var(--line);
+    box-shadow:none;
+  }
+  button.ghost:hover{ background:var(--panel2) }
+  button.ok{ background:var(--ok) }
+  button.ok:hover{ background:#5e7649 }
+  button.small{ padding:6px 10px; font-size:12px; border-radius:9px; }
+  .hint{font-size:11.5px; color:var(--muted); margin-top:8px}
+  .badge{
+    display:inline-block; background:#f1e6d6; border:1px solid #e2d2ba;
+    border-radius:999px; padding:2px 10px; font-size:11px; color:var(--accent2);
+    margin-left:8px; font-weight:700;
+  }
+  .manual-tag{
+    display:inline-block; background:#eaf1e2; color:#4f6a3c; border:1px solid #cfe0c0;
+    border-radius:999px; padding:1px 9px; font-size:10.5px; margin-left:6px;
+    font-weight:700; letter-spacing:.3px;
+  }
+  .auto-tag{
+    display:inline-block; background:#f1e6d6; color:#7a5334; border:1px solid #e2d2ba;
+    border-radius:999px; padding:1px 9px; font-size:10.5px; margin-left:6px;
+    font-weight:700; letter-spacing:.3px;
+  }
+  .from-yesterday-tag{
+    display:inline-block; background:#fff1d6; color:#8a5a1c; border:1px solid #f0d8ac;
+    border-radius:999px; padding:1px 9px; font-size:10.5px; margin-left:6px;
+    font-weight:700; letter-spacing:.3px;
+  }
+
+  /* Позитив дня */
+  .positive-list{display:grid; gap:8px; margin-bottom:10px}
+  .positive-item{
+    display:flex; gap:8px; align-items:center;
+  }
+  .positive-item .num{
+    width:22px; text-align:right; color:var(--muted); font-size:12px; flex:0 0 auto;
+  }
+  .positive-item input{ flex:1 1 auto }
+  .positive-item .del{
+    background:transparent; color:#a25a3d; border:1px solid #e7c9b8;
+    border-radius:9px; padding:6px 9px; font-size:12px; font-weight:700;
+    cursor:pointer; box-shadow:none;
+  }
+  .positive-item .del:hover{ background:#fbeee6 }
+  .positive-actions{display:flex; gap:8px; align-items:center}
+  .positive-actions .hint{margin-top:0}
+
+  /* скрытые поля (используются в расчёте, но не показываются) */
+  .hidden-input{ display:none }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Вечерний отчёт · АСП КСШ</h1>
+  <div class="sub">Вставьте вчерашний отчёт → введите сегодняшние цифры → месячные значения, ВД и позитив пересчитываются автоматически.</div>
+
+  <div class="layout">
+    <div>
+      <!-- ИМПОРТ -->
+      <div class="card">
+        <h2>① Импорт вчерашнего отчёта</h2>
+        <label>Вставьте текст вчерашнего отчёта (как есть)</label>
+        <textarea id="yesterdayText" placeholder="АСП КСШ
+14.12.2026
+SR 22%/19%
+Выдачи итого - 5/96 (38%)
+АСП Онлайн - 3/85
+Мультибренд - 0/1
+Baic - 0/0
+Каптив АСП - 2/10
+ ----------------------------
+Сбор ВД АСП + Каптив –  11 888 820 руб.
+ВД на 1 авто – 125 146 руб.
+Сбор ВД Мультибренд – 165 000  руб.
+ВД на 1 авто – 165 000 руб.
+Сбор ВД Итого –  12 053 820 руб.
+ВД на 1 авто – 125 561 руб.
+ ----------------------------
+Контракты итого: 8/110
+АСП Онлайн - 8/104
+Мультибренд - 0/2
+Baic - 0/0
+Отказы - 0/4
+Авто под контрактом – 10
+---------------------------
+ТИ и приемка:
+Принято ТИ - 2/11 (9%)
+---------------------------
+Авто в продаже онлайн - 304
+STR Контракты 2,6 % / Объявления  2,6 %
+----------------------------
+Вх. звонки - 9/226
+Эл. обр. - 27/396
+Визиты - 6/165
+Встречи со звонка - 2/63
+Диагностики 0/23"></textarea>
+        <div class="actions">
+          <button class="ok" id="parseBtn">Разобрать вчерашний</button>
+          <button class="ghost" id="clearParseBtn">Очистить</button>
+        </div>
+      </div>
+
+      <!-- БАЗОВЫЕ ДАННЫЕ ДНЯ -->
+      <div class="card">
+        <h2>② Базовые данные дня</h2>
+        <div class="grid g3">
+          <div>
+            <label>Дата отчёта</label>
+            <input type="date" id="date">
+          </div>
+          <div>
+            <label>Авто в продаже онлайн (CME)</label>
+            <input type="number" id="onlineCars" min="0" value="0">
+          </div>
+        </div>
+      </div>
+
+      <!-- ВЫДАЧИ -->
+      <div class="card">
+        <h2>Выдачи (сегодня / месяц)</h2>
+        <div class="grid">
+          <div class="row-head"><b>Всего выдач</b><span class="badge" id="badgeTotal">—</span></div>
+          <div class="grid g2">
+            <div><label>Сегодня</label><input type="number" id="issueToday" min="0" value="0"></div>
+            <div><label>Месяц (база)</label><input type="number" id="issueMonthBase" min="0" value="0"></div>
+          </div>
+
+          <div class="row-head" style="margin-top:6px"><b>АСП Онлайн</b></div>
+          <div class="grid g2">
+            <div><label>Сегодня</label><input type="number" id="aspOnlineToday" min="0" value="0"></div>
+            <div><label>Месяц (база)</label><input type="number" id="aspOnlineMonthBase" min="0" value="0"></div>
+          </div>
+
+          <div class="row-head" style="margin-top:6px"><b>Мультибренд</b></div>
+          <div class="grid g2">
+            <div><label>Сегодня</label><input type="number" id="multiToday" min="0" value="0"></div>
+            <div><label>Месяц (база)</label><input type="number" id="multiMonthBase" min="0" value="0"></div>
+          </div>
+
+          <div class="row-head" style="margin-top:6px"><b>Baic</b></div>
+          <div class="grid g2">
+            <div><label>Сегодня</label><input type="number" id="baicToday" min="0" value="0"></div>
+            <div><label>Месяц (база)</label><input type="number" id="baicMonthBase" min="0" value="0"></div>
+          </div>
+
+          <div class="row-head" style="margin-top:6px"><b>Каптив АСП</b></div>
+          <div class="grid g2">
+            <div><label>Сегодня</label><input type="number" id="captivToday" min="0" value="0"></div>
+            <div><label>Месяц (база)</label><input type="number" id="captivMonthBase" min="0" value="0"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ВД -->
+      <div class="card">
+        <h2>③ Сбор ВД</h2>
+        <div>
+          <label>Сбор ВД АСП + Каптив: СЕГОДНЯ, руб. <span class="manual-tag">ВЫ ВВОДИТЕ</span></label>
+          <input type="number" id="vdAspToday" min="0" step="1" value="0" placeholder="Например: 73390">
+          <div class="hint">Введите сегодняшнюю сумму из таблицы. Итог = вчерашнее (из отчёта) + сегодня. Остальные ВД-значения берутся из вчерашнего отчёта автоматически.</div>
+        </div>
+        <!-- скрытые поля, используемые в расчёте -->
+        <input type="number" id="vdAspMonthBase" class="hidden-input" value="0">
+        <input type="number" id="vdMulti" class="hidden-input" value="0">
+        <input type="number" id="vdPerMultiManual" class="hidden-input" value="0">
+      </div>
+
+      <!-- КОНТРАКТЫ -->
+      <div class="card">
+        <h2>Контракты (сегодня / месяц)</h2>
+        <div class="grid">
+          <div class="row-head"><b>Контракты итого</b><span class="badge" id="badgeContracts">—</span></div>
+          <div class="grid g2">
+            <div><label>Сегодня</label><input type="number" id="contractTotalToday" min="0" value="0"></div>
+            <div><label>Месяц (база)</label><input type="number" id="contractTotalMonthBase" min="0" value="0"></div>
+          </div>
+
+          <div class="row-head" style="margin-top:6px"><b>АСП Онлайн</b></div>
+          <div class="grid g2">
+            <div><label>Сегодня</label><input type="number" id="cAspToday" min="0" value="0"></div>
+            <div><label>Месяц (база)</label><input type="number" id="cAspMonthBase" min="0" value="0"></div>
+          </div>
+
+          <div class="row-head" style="margin-top:6px"><b>Мультибренд</b></div>
+          <div class="grid g2">
+            <div><label>Сегодня</label><input type="number" id="cMultiToday" min="0" value="0"></div>
+            <div><label>Месяц (база)</label><input type="number" id="cMultiMonthBase" min="0" value="0"></div>
+          </div>
+
+          <div class="row-head" style="margin-top:6px"><b>Baic</b></div>
+          <div class="grid g2">
+            <div><label>Сегодня</label><input type="number" id="cBaicToday" min="0" value="0"></div>
+            <div><label>Месяц (база)</label><input type="number" id="cBaicMonthBase" min="0" value="0"></div>
+          </div>
+
+          <div class="row-head" style="margin-top:6px"><b>Отказы</b></div>
+          <div class="grid g2">
+            <div><label>Сегодня</label><input type="number" id="cRefToday" min="0" value="0"></div>
+            <div><label>Месяц (база)</label><input type="number" id="cRefMonthBase" min="0" value="0"></div>
+          </div>
+
+          <div class="grid g2" style="margin-top:6px">
+            <div><label>Авто под контрактом (всего)</label><input type="number" id="underContract" min="0" value="0"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ТИ -->
+      <div class="card">
+        <h2>ТИ и приёмка</h2>
+        <div class="grid g2">
+          <div><label>Принято ТИ: сегодня</label><input type="number" id="tiToday" min="0" value="0"></div>
+          <div><label>Принято ТИ: месяц (база)</label><input type="number" id="tiMonthBase" min="0" value="0"></div>
+        </div>
+        <div class="hint">Процент считается как <b>Принято ТИ (месяц) / Выдачи итого (месяц) × 100</b>, округляется до целого.</div>
+      </div>
+
+      <!-- ВХОДЯЩИЕ ПОКАЗАТЕЛИ -->
+      <div class="card">
+        <h2>④ Входящие показатели (сегодня / месяц)</h2>
+        <div class="grid">
+          <div class="row-head"><b>Вх. звонки</b></div>
+          <div class="grid g2">
+            <div><label>Сегодня</label><input type="number" id="inCallsToday" min="0" value="0"></div>
+            <div><label>Месяц (база)</label><input type="number" id="inCallsMonthBase" min="0" value="0"></div>
+          </div>
+
+          <div class="row-head" style="margin-top:6px"><b>Эл. обращения</b></div>
+          <div class="grid g2">
+            <div><label>Сегодня</label><input type="number" id="inEmailsToday" min="0" value="0"></div>
+            <div><label>Месяц (база)</label><input type="number" id="inEmailsMonthBase" min="0" value="0"></div>
+          </div>
+
+          <div class="row-head" style="margin-top:6px"><b>Визиты</b></div>
+          <div class="grid g2">
+            <div><label>Сегодня</label><input type="number" id="inVisitsToday" min="0" value="0"></div>
+            <div><label>Месяц (база)</label><input type="number" id="inVisitsMonthBase" min="0" value="0"></div>
+          </div>
+
+          <div class="row-head" style="margin-top:6px"><b>Встречи со звонка</b></div>
+          <div class="grid g2">
+            <div><label>Сегодня</label><input type="number" id="inMeetingsToday" min="0" value="0"></div>
+            <div><label>Месяц (база)</label><input type="number" id="inMeetingsMonthBase" min="0" value="0"></div>
+          </div>
+
+          <div class="row-head" style="margin-top:6px"><b>Диагностики</b></div>
+          <div class="grid g2">
+            <div><label>Сегодня</label><input type="number" id="inDiagToday" min="0" value="0"></div>
+            <div><label>Месяц (база)</label><input type="number" id="inDiagMonthBase" min="0" value="0"></div>
+          </div>
+        </div>
+        <div class="hint">SR считается как <b>Контракты / (Вх. звонки + Эл. обращения)</b> за день и за месяц.</div>
+      </div>
+
+      <!-- ПОЗИТИВ ДНЯ -->
+      <div class="card">
+        <h2>⑤ Позитив дня</h2>
+        <div class="positive-list" id="positiveList"></div>
+        <div class="positive-actions">
+          <button class="small ghost" id="addPositiveBtn">+ Добавить пункт</button>
+          <span class="hint">Пункты попадут в конец отчёта блоком «Позитив».</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ПРАВАЯ КОЛОНКА -->
+    <div class="preview">
+      <h3>Готовый отчёт</h3>
+      <div class="out" id="output"></div>
+      <div class="actions">
+        <button id="copyBtn">Скопировать</button>
+        <button class="ghost" id="resetBtn">Сбросить день</button>
+      </div>
+      <div class="hint">«Сбросить день» обнуляет поля «сегодня», сохраняя базу.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const num = id => {
+    const v = parseFloat($(id).value);
+    return isNaN(v) ? 0 : v;
+  };
+
+  const fmtInt = n => Math.round(n).toLocaleString('ru-RU');
+  const fmtPct = n => (isFinite(n) ? n : 0).toFixed(0) + '%';
+  const fmtPctComma = n => (isFinite(n) ? n : 0).toFixed(1).replace('.', ',') + '%';
+  const fmtMoney = n => Math.round(n).toLocaleString('ru-RU') + ' руб.';
+
+  function fmtDate(iso){
+    if(!iso) return '';
+    const [y,m,d] = iso.split('-');
+    return `${d}.${m}.${y}`;
+  }
+  function ratio(a,b){ return b ? a/b*100 : 0; }
+  const roundPct = (a, b) => b ? Math.round(a / b * 100) : 0;
+
+  // ---------- ПАРСЕР ----------
+  function parseYesterday(text){
+    const res = {};
+    const lines = text.split(/\r?\n/);
+
+    const reIssue      = /Выдачи\s+итого\s*[-–—:]\s*(\d+)\s*\/\s*(\d+)/i;
+    const reAspOnline  = /АСП\s+Онлайн\s*[-–—:]\s*(\d+)\s*\/\s*(\d+)/i;
+    const reMulti      = /Мультибренд\s*[-–—:]\s*(\d+)\s*\/\s*(\d+)/i;
+    const reBaic       = /Baic\s*[-–—:]\s*(\d+)\s*\/\s*(\d+)/i;
+    const reCaptiv     = /Каптив\s+АСП\s*[-–—:]\s*(\d+)\s*\/\s*(\d+)/i;
+    const reContract   = /Контракты\s+итого\s*[-–—:]\s*(\d+)\s*\/\s*(\d+)/i;
+    const reCAsp       = /АСП\s+Онлайн\s*[-–—:]\s*(\d+)\s*\/\s*(\d+)/i;
+    const reCMulti     = /Мультибренд\s*[-–—:]\s*(\d+)\s*\/\s*(\d+)/i;
+    const reCBaic      = /Baic\s*[-–—:]\s*(\d+)\s*\/\s*(\d+)/i;
+    const reCRef       = /Отказы\s*[-–—:]\s*(\d+)\s*\/\s*(\d+)/i;
+    const reUnder      = /Авто\s+под\s+контрактом\s*[-–—:]\s*(\d+)/i;
+    const reTi         = /Принято\s+ТИ\s*[-–—:]\s*(\d+)\s*\/\s*(\d+)/i;
+    const reOnline     = /Авто\s+в\s+продаже\s+онлайн\s*[-–—:]\s*(\d+)/i;
+    const reSR         = /SR\s*[-–—:]?\s*(\d+)\s*%\s*\/\s*(\d+)\s*%/i;
+    const reStr        = /STR\s+Контракты\s*([\d,\.]+)\s*%\s*\/\s*Объявления\s*([\d,\.]+)\s*%/i;
+    const reVdAsp      = /Сбор\s+ВД\s+АСП\s*\+\s*Каптив\s*[-–—:]\s*([\d\s\u00A0]+)\s*руб/i;
+    const reVdMulti    = /Сбор\s+ВД\s+Мультибренд\s*[-–—:]\s*([\d\s\u00A0]+)\s*руб/i;
+    const reVdPer      = /ВД\s+на\s+1\s+авто\s*[-–—:]\s*([\d\s\u00A0]+)\s*руб/i;
+    const reVdTotal    = /Сбор\s+ВД\s+Итого\s*[-–—:]\s*([\d\s\u00A0]+)\s*руб/i;
+    const reInCalls    = /Вх\.\s*звонки\s*[-–—:]?\s*(\d+)\s*\/\s*(\d+)/i;
+    const reInEmails   = /Эл\.\s*обр\.?\s*[-–—:]?\s*(\d+)\s*\/\s*(\d+)/i;
+    const reInVisits   = /Визиты\s*[-–—:]?\s*(\d+)\s*\/\s*(\d+)/i;
+    const reInMeetings = /Встречи\s+со\s+звонка\s*[-–—:]?\s*(\d+)\s*\/\s*(\d+)/i;
+    const reInDiag     = /Диагностики\s*[-–—:]?\s*(\d+)\s*\/\s*(\d+)/i;
+
+    const clean = s => +String(s).replace(/[\s\u00A0]/g,'');
+
+    let section = '';
+    let vdPerCount = 0;
+
+    for(const raw of lines){
+      const line = raw.trim();
+      if(!line) continue;
+
+      if(/^Выдачи/i.test(line)){ section = 'issue'; }
+      else if(/^Контракты/i.test(line)){ section = 'contract'; }
+      else if(/^ТИ\s+и\s+приемка/i.test(line) || /^ТИ\s+и\s+приёмка/i.test(line)){ section = 'ti'; }
+      else if(/^Сбор\s+ВД/i.test(line)){
+        if(section !== 'vd'){ vdPerCount = 0; }
+        section = 'vd';
+      }
+      else if(/^Вх\.\s*звонки/i.test(line) || /^Эл\.\s*обр/i.test(line) || /^Визиты/i.test(line) || /^Встречи\s+со\s+звонка/i.test(line) || /^Диагностики/i.test(line)){
+        section = 'incoming';
+      }
+
+      let m;
+      if(section === 'issue'){
+        if((m = line.match(reIssue))){ res.issueToday=+m[1]; res.issueMonthBase=+m[2]; }
+        else if((m = line.match(reAspOnline))){ res.aspOnlineToday=+m[1]; res.aspOnlineMonthBase=+m[2]; }
+        else if((m = line.match(reMulti))){ res.multiToday=+m[1]; res.multiMonthBase=+m[2]; }
+        else if((m = line.match(reBaic))){ res.baicToday=+m[1]; res.baicMonthBase=+m[2]; }
+        else if((m = line.match(reCaptiv))){ res.captivToday=+m[1]; res.captivMonthBase=+m[2]; }
+      }
+
+      if(section === 'contract'){
+        if((m = line.match(reContract))){ res.contractTotalToday=+m[1]; res.contractTotalMonthBase=+m[2]; }
+        else if((m = line.match(reCAsp))){ res.cAspToday=+m[1]; res.cAspMonthBase=+m[2]; }
+        else if((m = line.match(reCMulti))){ res.cMultiToday=+m[1]; res.cMultiMonthBase=+m[2]; }
+        else if((m = line.match(reCBaic))){ res.cBaicToday=+m[1]; res.cBaicMonthBase=+m[2]; }
+        else if((m = line.match(reCRef))){ res.cRefToday=+m[1]; res.cRefMonthBase=+m[2]; }
+        else if((m = line.match(reUnder))){ res.underContract=+m[1]; }
+      }
+
+      if(section === 'ti'){
+        if((m = line.match(reTi))){ res.tiToday=+m[1]; res.tiMonthBase=+m[2]; }
+      }
+
+      if(section === 'vd'){
+        if((m = line.match(reVdAsp))){ res.vdAsp=clean(m[1]); }
+        else if((m = line.match(reVdMulti))){ res.vdMulti=clean(m[1]); }
+        else if((m = line.match(reVdTotal))){ res.vdTotal=clean(m[1]); }
+        else if((m = line.match(reVdPer))){
+          const val = clean(m[1]);
+          if(vdPerCount === 0){ res._firstVdPer = val; }
+          else if(vdPerCount === 1){ res.vdPerMulti = val; }
+          else { res._thirdVdPer = val; }
+          vdPerCount++;
+        }
+      }
+
+      if(section === 'incoming'){
+        if((m = line.match(reInCalls))){ res.inCallsToday=+m[1]; res.inCallsMonthBase=+m[2]; }
+        else if((m = line.match(reInEmails))){ res.inEmailsToday=+m[1]; res.inEmailsMonthBase=+m[2]; }
+        else if((m = line.match(reInVisits))){ res.inVisitsToday=+m[1]; res.inVisitsMonthBase=+m[2]; }
+        else if((m = line.match(reInMeetings))){ res.inMeetingsToday=+m[1]; res.inMeetingsMonthBase=+m[2]; }
+        else if((m = line.match(reInDiag))){ res.inDiagToday=+m[1]; res.inDiagMonthBase=+m[2]; }
+      }
+
+      if((m = line.match(reOnline))){ res.onlineCars=+m[1]; }
+      if((m = line.match(reSR))){ res._srToday=+m[1]; res._srMonth=+m[2]; }
+      if((m = line.match(reStr))){ res._strContracts=+String(m[1]).replace(',','.'); res._strAds=+String(m[2]).replace(',','.'); }
+    }
+
+    return { data: res };
+  }
+
+  function applyParsed(res){
+    const map = {
+      issueMonthBase: res.issueMonthBase,
+      aspOnlineMonthBase: res.aspOnlineMonthBase,
+      multiMonthBase: res.multiMonthBase,
+      baicMonthBase: res.baicMonthBase,
+      captivMonthBase: res.captivMonthBase,
+      contractTotalMonthBase: res.contractTotalMonthBase,
+      cAspMonthBase: res.cAspMonthBase,
+      cMultiMonthBase: res.cMultiMonthBase,
+      cBaicMonthBase: res.cBaicMonthBase,
+      cRefMonthBase: res.cRefMonthBase,
+      tiMonthBase: res.tiMonthBase,
+      underContract: res.underContract,
+      onlineCars: res.onlineCars,
+      inCallsMonthBase: res.inCallsMonthBase,
+      inEmailsMonthBase: res.inEmailsMonthBase,
+      inVisitsMonthBase: res.inVisitsMonthBase,
+      inMeetingsMonthBase: res.inMeetingsMonthBase,
+      inDiagMonthBase: res.inDiagMonthBase
+    };
+    Object.keys(map).forEach(k => {
+      if(map[k] !== undefined && !isNaN(map[k])) $(k).value = map[k];
+    });
+
+    if(res.vdAsp !== undefined) $('vdAspMonthBase').value = res.vdAsp;
+    if(res.vdMulti !== undefined) $('vdMulti').value = res.vdMulti;
+    if(res.vdPerMulti !== undefined) $('vdPerMultiManual').value = res.vdPerMulti;
+
+    recalc();
+    save();
+  }
+
+  // ---------- ПОЗИТИВ ДНЯ ----------
+  let positiveItems = [];
+
+  function renderPositive(){
+    const list = $('positiveList');
+    list.innerHTML = '';
+    positiveItems.forEach((text, i) => {
+      const row = document.createElement('div');
+      row.className = 'positive-item';
+
+      const n = document.createElement('div');
+      n.className = 'num';
+      n.textContent = (i + 1) + '.';
+
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.value = text;
+      inp.placeholder = 'Например: Выдали 1 партийный авто';
+      inp.addEventListener('input', () => {
+        positiveItems[i] = inp.value;
+        recalc();
+        save();
+      });
+
+      const del = document.createElement('button');
+      del.className = 'del';
+      del.type = 'button';
+      del.textContent = '✕';
+      del.title = 'Удалить пункт';
+      del.addEventListener('click', () => {
+        positiveItems.splice(i, 1);
+        if(positiveItems.length === 0) positiveItems.push('');
+        renderPositive();
+        recalc();
+        save();
+      });
+
+      row.appendChild(n);
+      row.appendChild(inp);
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+
+  function addPositive(){
+    positiveItems.push('');
+    renderPositive();
+    const inputs = $('positiveList').querySelectorAll('input');
+    if(inputs.length) inputs[inputs.length-1].focus();
+    recalc();
+    save();
+  }
+
+  // ---------- ПЕРЕСЧЁТ ----------
+  function recalc(){
+    const issueMonth = num('issueMonthBase') + num('issueToday');
+    const aspOnlineMonth = num('aspOnlineMonthBase') + num('aspOnlineToday');
+    const multiMonth = num('multiMonthBase') + num('multiToday');
+    const baicMonth = num('baicMonthBase') + num('baicToday');
+    const captivMonth = num('captivMonthBase') + num('captivToday');
+
+    const contractTotalMonth = num('contractTotalMonthBase') + num('contractTotalToday');
+    const cAspMonth = num('cAspMonthBase') + num('cAspToday');
+    const cMultiMonth = num('cMultiMonthBase') + num('cMultiToday');
+    const cBaicMonth = num('cBaicMonthBase') + num('cBaicToday');
+    const cRefMonth = num('cRefMonthBase') + num('cRefToday');
+
+    const tiMonth = num('tiMonthBase') + num('tiToday');
+
+    const issueToday = num('issueToday');
+    const onlineCars = num('onlineCars');
+    const issuePctMonth = ratio(issueMonth, onlineCars);
+
+    const inCallsMonth = num('inCallsMonthBase') + num('inCallsToday');
+    const inEmailsMonth = num('inEmailsMonthBase') + num('inEmailsToday');
+    const inVisitsMonth = num('inVisitsMonthBase') + num('inVisitsToday');
+    const inMeetingsMonth = num('inMeetingsMonthBase') + num('inMeetingsToday');
+    const inDiagMonth = num('inDiagMonthBase') + num('inDiagToday');
+
+    const srToday = ratio(num('contractTotalToday'), num('inCallsToday') + num('inEmailsToday'));
+    const srMonth = ratio(contractTotalMonth, inCallsMonth + inEmailsMonth);
+
+    const vdAspTotal = num('vdAspMonthBase') + num('vdAspToday');
+    const vdPerAsp = issueMonth ? vdAspTotal / issueMonth : 0;
+    const vdMulti = num('vdMulti');
+    const vdPerMulti = num('vdPerMultiManual');
+    const vdTotal = vdAspTotal + vdPerAsp;
+    const vdDenom = issueMonth + num('aspOnlineToday') + num('multiToday');
+    const vdPerTotal = vdDenom ? vdTotal / vdDenom : 0;
+
+    const tiToday = num('tiToday');
+    const tiPctMonth = roundPct(tiMonth, issueMonth);
+
+    const strContracts = onlineCars ? (num('contractTotalToday') / onlineCars * 100) : 0;
+    const dayOfMonth = (() => {
+      const iso = $('date').value;
+      if(!iso) return new Date().getDate();
+      return parseInt(iso.split('-')[2], 10) || new Date().getDate();
+    })();
+    const contractsPerDay = dayOfMonth ? contractTotalMonth / dayOfMonth : 0;
+    const strAds = onlineCars ? (contractsPerDay / onlineCars * 100) : 0;
+
+    $('badgeTotal').textContent = `${issueToday} / ${issueMonth} (${fmtPct(issuePctMonth)})`;
+    $('badgeContracts').textContent = `${num('contractTotalToday')} / ${contractTotalMonth}`;
+
+    const L = [];
+    L.push('АСП КСШ');
+    L.push(fmtDate($('date').value));
+    L.push(`SR ${fmtPct(srToday)}/${fmtPct(srMonth)}`);
+    L.push(`Выдачи итого - ${issueToday}/${issueMonth} (${fmtPct(issuePctMonth)})`);
+    L.push(`АСП Онлайн - ${num('aspOnlineToday')}/${aspOnlineMonth}`);
+    L.push(`Мультибренд - ${num('multiToday')}/${multiMonth}`);
+    L.push(`Baic - ${num('baicToday')}/${baicMonth}`);
+    L.push(`Каптив АСП - ${num('captivToday')}/${captivMonth}`);
+    L.push(' ----------------------------');
+    L.push(`Сбор ВД АСП + Каптив –  ${fmtMoney(vdAspTotal)}`);
+    L.push(`ВД на 1 авто – ${fmtMoney(vdPerAsp)}`);
+    L.push(`Сбор ВД Мультибренд – ${fmtMoney(vdMulti)}`);
+    L.push(`ВД на 1 авто – ${fmtMoney(vdPerMulti)}`);
+    L.push(`Сбор ВД Итого –  ${fmtMoney(vdTotal)}`);
+    L.push(`ВД на 1 авто – ${fmtMoney(vdPerTotal)}`);
+    L.push(' ----------------------------');
+    L.push(`Контракты итого: ${num('contractTotalToday')}/${contractTotalMonth}`);
+    L.push(`АСП Онлайн - ${num('cAspToday')}/${cAspMonth}`);
+    L.push(`Мультибренд - ${num('cMultiToday')}/${cMultiMonth}`);
+    L.push(`Baic - ${num('cBaicToday')}/${cBaicMonth}`);
+    L.push(`Отказы - ${num('cRefToday')}/${cRefMonth}`);
+    L.push(`Авто под контрактом – ${num('underContract')}`);
+    L.push(' ----------------------------');
+    L.push('ТИ и приемка:');
+    L.push(`Принято ТИ - ${tiToday}/${tiMonth} (${tiPctMonth}%)`);
+    L.push('---------------------------');
+    L.push(`Авто в продаже онлайн - ${fmtInt(onlineCars)}`);
+    L.push(`STR Контракты ${fmtPctComma(strContracts)} / Объявления  ${fmtPctComma(strAds)}`);
+    L.push('----------------------------');
+    L.push(`Вх. звонки - ${num('inCallsToday')}/${inCallsMonth}`);
+    L.push(`Эл. обр. - ${num('inEmailsToday')}/${inEmailsMonth}`);
+    L.push(`Визиты - ${num('inVisitsToday')}/${inVisitsMonth}`);
+    L.push(`Встречи со звонка - ${num('inMeetingsToday')}/${inMeetingsMonth}`);
+    L.push(`Диагностики ${num('inDiagToday')}/${inDiagMonth}`);
+
+    const pos = positiveItems.filter(t => t && t.trim().length > 0);
+    if(pos.length > 0){
+      L.push('');
+      L.push('Позитив');
+      pos.forEach((t, i) => L.push(`${i+1}. ${t}`));
+    }
+
+    $('output').textContent = L.join('\n');
+  }
+
+  // ---------- СОХРАНЕНИЕ ----------
+  const STORAGE_KEY = 'asp_kssh_report_v21';
+  const fields = [
+    'date','onlineCars',
+    'issueToday','issueMonthBase','aspOnlineToday','aspOnlineMonthBase','multiToday','multiMonthBase',
+    'baicToday','baicMonthBase','captivToday','captivMonthBase',
+    'vdAspToday','vdAspMonthBase','vdMulti','vdPerMultiManual',
+    'contractTotalToday','contractTotalMonthBase','cAspToday','cAspMonthBase','cMultiToday','cMultiMonthBase',
+    'cBaicToday','cBaicMonthBase','cRefToday','cRefMonthBase','underContract',
+    'tiToday','tiMonthBase',
+    'inCallsToday','inCallsMonthBase','inEmailsToday','inEmailsMonthBase',
+    'inVisitsToday','inVisitsMonthBase','inMeetingsToday','inMeetingsMonthBase',
+    'inDiagToday','inDiagMonthBase'
+  ];
+  function save(){
+    const data = {};
+    fields.forEach(id => data[id] = $(id).value);
+    data._positive = positiveItems.slice();
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }catch(e){}
+  }
+  function load(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return;
+      const data = JSON.parse(raw);
+      fields.forEach(id => { if(data[id] !== undefined) $(id).value = data[id]; });
+      if(Array.isArray(data._positive) && data._positive.length){
+        positiveItems = data._positive.slice();
+      }
+    }catch(e){}
+  }
+
+  function init(){
+    if(!$('date').value){
+      const d = new Date();
+      $('date').value = d.toISOString().slice(0,10);
+    }
+    load();
+    if(positiveItems.length === 0) positiveItems = [''];
+    renderPositive();
+    recalc();
+
+    fields.forEach(id => {
+      const el = $(id);
+      el.addEventListener('input', () => { recalc(); save(); });
+      el.addEventListener('change', () => { recalc(); save(); });
+    });
+
+    $('parseBtn').addEventListener('click', () => {
+      const text = $('yesterdayText').value.trim();
+      if(!text) return;
+      const { data } = parseYesterday(text);
+      if(Object.keys(data).length === 0) return;
+      applyParsed(data);
+    });
+
+    $('clearParseBtn').addEventListener('click', () => {
+      $('yesterdayText').value = '';
+    });
+
+    $('addPositiveBtn').addEventListener('click', addPositive);
+
+    $('copyBtn').addEventListener('click', async () => {
+      const text = $('output').textContent;
+      try{
+        await navigator.clipboard.writeText(text);
+        $('copyBtn').textContent = 'Скопировано ✓';
+        setTimeout(() => $('copyBtn').textContent = 'Скопировать', 1500);
+      }catch(e){
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta);
+        ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+        $('copyBtn').textContent = 'Скопировано ✓';
+        setTimeout(() => $('copyBtn').textContent = 'Скопировать', 1500);
+      }
+    });
+
+    $('resetBtn').addEventListener('click', () => {
+      const todayFields = [
+        'issueToday','aspOnlineToday','multiToday','baicToday','captivToday',
+        'contractTotalToday','cAspToday','cMultiToday','cBaicToday','cRefToday',
+        'tiToday','vdAspToday',
+        'inCallsToday','inEmailsToday','inVisitsToday','inMeetingsToday','inDiagToday'
+      ];
+      todayFields.forEach(id => $(id).value = 0);
+      positiveItems = [''];
+      renderPositive();
+      recalc(); save();
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>
