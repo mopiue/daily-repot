@@ -771,33 +771,37 @@ STR Контракты 2,6 % / Объявления  2,6 %
     $('addPositiveBtn').addEventListener('click', addPositive);
 
     $('copyBtn').addEventListener('click', async () => {
-      const text = window.__reportPlain || $('output').innerText;
-      try{
-        await navigator.clipboard.writeText(text);
-        $('copyBtn').textContent = 'Скопировано ✓';
-        setTimeout(() => $('copyBtn').textContent = 'Скопировать', 1500);
-      }catch(e){
-        const ta = document.createElement('textarea');
-        ta.value = text; document.body.appendChild(ta);
-        ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
-        $('copyBtn').textContent = 'Скопировано ✓';
-        setTimeout(() => $('copyBtn').textContent = 'Скопировать', 1500);
-      }
-    });
+  const html = $('output').innerHTML;
+  const plain = window.__reportPlain || $('output').innerText;
 
-    $('resetBtn').addEventListener('click', () => {
-      const todayFields = [
-        'issueToday','aspOnlineToday','multiToday','baicToday','captivToday',
-        'contractTotalToday','cAspToday','cMultiToday','cBaicToday','cRefToday',
-        'tiToday','vdAspToday',
-        'inCallsToday','inEmailsToday','inVisitsToday','inMeetingsToday','inDiagToday'
-      ];
-      todayFields.forEach(id => $(id).value = 0);
-      positiveItems = [''];
-      renderPositive();
-      recalc(); save();
-    });
+  try{
+    if (navigator.clipboard && window.ClipboardItem) {
+      const item = new ClipboardItem({
+        'text/html': new Blob([html], {type: 'text/html'}),
+        'text/plain': new Blob([plain], {type: 'text/plain'})
+      });
+      await navigator.clipboard.write([item]);
+    } else {
+      // fallback: выделяем содержимое .out и копируем как rich-text
+      const range = document.createRange();
+      range.selectNodeContents($('output'));
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      document.execCommand('copy');
+      sel.removeAllRanges();
+    }
+    $('copyBtn').textContent = 'Скопировано ✓';
+    setTimeout(() => $('copyBtn').textContent = 'Скопировать', 1500);
+  }catch(e){
+    // ещё один fallback
+    const ta = document.createElement('textarea');
+    ta.value = plain; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    $('copyBtn').textContent = 'Скопировано ✓';
+    setTimeout(() => $('copyBtn').textContent = 'Скопировать', 1500);
   }
+});
 
   document.addEventListener('DOMContentLoaded', init);
 })();
