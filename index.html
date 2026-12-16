@@ -97,6 +97,7 @@
     padding:14px; color:#3a2f25; line-height:1.65; min-height:200px;
     max-height:70vh; overflow:auto;
   }
+  .out b, .out strong{ font-weight:800 }
   .actions{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap}
   button{
     background:var(--accent); color:#fff8ef; border:none; border-radius:11px;
@@ -205,7 +206,7 @@ STR Контракты 2,6 % / Объявления  2,6 %
         <div class="grid g3">
           <div>
             <label>Месячный план выдач</label>
-            <input type="number" id="monthPlan" min="0" value="250" placeholder="Например: 300">
+            <input type="number" id="monthPlan" min="0" value="0" placeholder="Например: 300">
           </div>
           <div>
             <label>Дата отчёта</label>
@@ -246,7 +247,7 @@ STR Контракты 2,6 % / Объявления  2,6 %
         <div>
           <label>Сбор ВД АСП + Каптив: СЕГОДНЯ, руб. <span class="manual-tag">ВЫ ВВОДИТЕ</span></label>
           <input type="number" id="vdAspToday" min="0" step="1" value="0" placeholder="Например: 73390">
-          <div class="hint">Введите сегодняшнюю сумму из таблицы "Шт день КСШ".</div>
+          <div class="hint">Введите сегодняшнюю сумму из таблицы. Итог = вчерашнее (из отчёта) + сегодня. Остальные ВД-значения берутся из вчерашнего отчёта автоматически.</div>
         </div>
       </div>
 
@@ -579,7 +580,6 @@ STR Контракты 2,6 % / Объявления  2,6 %
 
     const issueToday = num('issueToday');
     const onlineCars = num('onlineCars');
-    // % выдач итого = выдачи итого (месяц) / месячный план
     const monthPlan = num('monthPlan');
     const issuePctMonth = ratio(issueMonth, monthPlan);
 
@@ -615,54 +615,99 @@ STR Контракты 2,6 % / Объявления  2,6 %
     $('badgeTotal').textContent = `${issueToday} / ${issueMonth} (${fmtPct(issuePctMonth)})`;
     $('badgeContracts').textContent = `${num('contractTotalToday')} / ${contractTotalMonth}`;
 
-    const L = [];
-    L.push('АСП КСШ');
-    L.push(fmtDate($('date').value));
-    L.push(`SR ${fmtPct(srToday)}/${fmtPct(srMonth)}`);
-    L.push(`Выдачи итого - ${issueToday}/${issueMonth} (${fmtPct(issuePctMonth)})`);
-    L.push(`АСП Онлайн - ${num('aspOnlineToday')}/${aspOnlineMonth}`);
-    L.push(`Мультибренд - ${num('multiToday')}/${multiMonth}`);
-    L.push(`Baic - ${num('baicToday')}/${baicMonth}`);
-    L.push(`Каптив АСП - ${num('captivToday')}/${captivMonth}`);
-    L.push(' ----------------------------');
-    L.push(`Сбор ВД АСП + Каптив –  ${fmtMoney(vdAspTotal)}`);
-    L.push(`ВД на 1 авто – ${fmtMoney(vdPerAsp)}`);
-    L.push(`Сбор ВД Мультибренд – ${fmtMoney(vdMulti)}`);
-    L.push(`ВД на 1 авто – ${fmtMoney(vdPerMulti)}`);
-    L.push(`Сбор ВД Итого –  ${fmtMoney(vdTotal)}`);
-    L.push(`ВД на 1 авто – ${fmtMoney(vdPerTotal)}`);
-    L.push(' ----------------------------');
-    L.push(`Контракты итого: ${num('contractTotalToday')}/${contractTotalMonth}`);
-    L.push(`АСП Онлайн - ${num('cAspToday')}/${cAspMonth}`);
-    L.push(`Мультибренд - ${num('cMultiToday')}/${cMultiMonth}`);
-    L.push(`Baic - ${num('cBaicToday')}/${cBaicMonth}`);
-    L.push(`Отказы - ${num('cRefToday')}/${cRefMonth}`);
-    L.push(`Авто под контрактом – ${num('underContract')}`);
-    L.push(' ----------------------------');
-    L.push('ТИ и приемка:');
-    L.push(`Принято ТИ - ${tiToday}/${tiMonth} (${tiPctMonth}%)`);
-    L.push('---------------------------');
-    L.push(`Авто в продаже онлайн - ${fmtInt(onlineCars)}`);
-    L.push(`STR Контракты ${fmtPctComma(strContracts)} / Объявления  ${fmtPctComma(strAds)}`);
-    L.push('----------------------------');
-    L.push(`Вх. звонки - ${num('inCallsToday')}/${inCallsMonth}`);
-    L.push(`Эл. обр. - ${num('inEmailsToday')}/${inEmailsMonth}`);
-    L.push(`Визиты - ${num('inVisitsToday')}/${inVisitsMonth}`);
-    L.push(`Встречи со звонка - ${num('inMeetingsToday')}/${inMeetingsMonth}`);
-    L.push(`Диагностики ${num('inDiagToday')}/${inDiagMonth}`);
+    // ---------- СБОРКА HTML (жирные строки) ----------
+    const b = (s) => `<b>${s}</b>`;
+    const H = [];
+    H.push('АСП КСШ');
+    H.push(b(fmtDate($('date').value)));
+    H.push(b(`SR ${fmtPct(srToday)}/${fmtPct(srMonth)}`));
+    H.push(b(`Выдачи итого - ${issueToday}/${issueMonth} (${fmtPct(issuePctMonth)})`));
+    H.push(`АСП Онлайн - ${num('aspOnlineToday')}/${aspOnlineMonth}`);
+    H.push(`Мультибренд - ${num('multiToday')}/${multiMonth}`);
+    H.push(`Baic - ${num('baicToday')}/${baicMonth}`);
+    H.push(b(`Каптив АСП - ${num('captivToday')}/${captivMonth}`));
+    H.push(' ----------------------------');
+    H.push(b(`Сбор ВД АСП + Каптив –  ${fmtMoney(vdAspTotal)}`));
+    H.push(b(`ВД на 1 авто – ${fmtMoney(vdPerAsp)}`));
+    H.push(b(`Сбор ВД Мультибренд – ${fmtMoney(vdMulti)}`));
+    H.push(b(`ВД на 1 авто – ${fmtMoney(vdPerMulti)}`));
+    H.push(b(`Сбор ВД Итого –  ${fmtMoney(vdTotal)}`));
+    H.push(b(`ВД на 1 авто – ${fmtMoney(vdPerTotal)}`));
+    H.push(' ----------------------------');
+    H.push(b(`Контракты итого: ${num('contractTotalToday')}/${contractTotalMonth}`));
+    H.push(`АСП Онлайн - ${num('cAspToday')}/${cAspMonth}`);
+    H.push(`Мультибренд - ${num('cMultiToday')}/${cMultiMonth}`);
+    H.push(`Baic - ${num('cBaicToday')}/${cBaicMonth}`);
+    H.push(`Отказы - ${num('cRefToday')}/${cRefMonth}`);
+    H.push(`Авто под контрактом – ${num('underContract')}`);
+    H.push(' ----------------------------');
+    H.push('ТИ и приемка:');
+    H.push(b(`Принято ТИ - ${tiToday}/${tiMonth} (${tiPctMonth}%)`));
+    H.push('---------------------------');
+    H.push(`Авто в продаже онлайн - ${fmtInt(onlineCars)}`);
+    H.push(`STR Контракты ${fmtPctComma(strContracts)} / Объявления  ${fmtPctComma(strAds)}`);
+    H.push('----------------------------');
+    H.push(`Вх. звонки - ${num('inCallsToday')}/${inCallsMonth}`);
+    H.push(`Эл. обр. - ${num('inEmailsToday')}/${inEmailsMonth}`);
+    H.push(`Визиты - ${num('inVisitsToday')}/${inVisitsMonth}`);
+    H.push(`Встречи со звонка - ${num('inMeetingsToday')}/${inMeetingsMonth}`);
+    H.push(`Диагностики ${num('inDiagToday')}/${inDiagMonth}`);
 
     const pos = positiveItems.filter(t => t && t.trim().length > 0);
     if(pos.length > 0){
-      L.push('');
-      L.push('Позитив');
-      pos.forEach((t, i) => L.push(`${i+1}. ${t}`));
+      H.push('');
+      H.push('Позитив');
+      pos.forEach((t, i) => H.push(`${i+1}. ${t}`));
     }
 
-    $('output').textContent = L.join('\n');
+    $('output').innerHTML = H.join('\n');
+
+    // plain-текст для копирования (без тегов)
+    const P = [];
+    P.push('АСП КСШ');
+    P.push(fmtDate($('date').value));
+    P.push(`SR ${fmtPct(srToday)}/${fmtPct(srMonth)}`);
+    P.push(`Выдачи итого - ${issueToday}/${issueMonth} (${fmtPct(issuePctMonth)})`);
+    P.push(`АСП Онлайн - ${num('aspOnlineToday')}/${aspOnlineMonth}`);
+    P.push(`Мультибренд - ${num('multiToday')}/${multiMonth}`);
+    P.push(`Baic - ${num('baicToday')}/${baicMonth}`);
+    P.push(`Каптив АСП - ${num('captivToday')}/${captivMonth}`);
+    P.push(' ----------------------------');
+    P.push(`Сбор ВД АСП + Каптив –  ${fmtMoney(vdAspTotal)}`);
+    P.push(`ВД на 1 авто – ${fmtMoney(vdPerAsp)}`);
+    P.push(`Сбор ВД Мультибренд – ${fmtMoney(vdMulti)}`);
+    P.push(`ВД на 1 авто – ${fmtMoney(vdPerMulti)}`);
+    P.push(`Сбор ВД Итого –  ${fmtMoney(vdTotal)}`);
+    P.push(`ВД на 1 авто – ${fmtMoney(vdPerTotal)}`);
+    P.push(' ----------------------------');
+    P.push(`Контракты итого: ${num('contractTotalToday')}/${contractTotalMonth}`);
+    P.push(`АСП Онлайн - ${num('cAspToday')}/${cAspMonth}`);
+    P.push(`Мультибренд - ${num('cMultiToday')}/${cMultiMonth}`);
+    P.push(`Baic - ${num('cBaicToday')}/${cBaicMonth}`);
+    P.push(`Отказы - ${num('cRefToday')}/${cRefMonth}`);
+    P.push(`Авто под контрактом – ${num('underContract')}`);
+    P.push(' ----------------------------');
+    P.push('ТИ и приемка:');
+    P.push(`Принято ТИ - ${tiToday}/${tiMonth} (${tiPctMonth}%)`);
+    P.push('---------------------------');
+    P.push(`Авто в продаже онлайн - ${fmtInt(onlineCars)}`);
+    P.push(`STR Контракты ${fmtPctComma(strContracts)} / Объявления  ${fmtPctComma(strAds)}`);
+    P.push('----------------------------');
+    P.push(`Вх. звонки - ${num('inCallsToday')}/${inCallsMonth}`);
+    P.push(`Эл. обр. - ${num('inEmailsToday')}/${inEmailsMonth}`);
+    P.push(`Визиты - ${num('inVisitsToday')}/${inVisitsMonth}`);
+    P.push(`Встречи со звонка - ${num('inMeetingsToday')}/${inMeetingsMonth}`);
+    P.push(`Диагностики ${num('inDiagToday')}/${inDiagMonth}`);
+    if(pos.length > 0){
+      P.push('');
+      P.push('Позитив');
+      pos.forEach((t, i) => P.push(`${i+1}. ${t}`));
+    }
+    window.__reportPlain = P.join('\n');
   }
 
   // ---------- СОХРАНЕНИЕ ----------
-  const STORAGE_KEY = 'asp_kssh_report_v25';
+  const STORAGE_KEY = 'asp_kssh_report_v26';
   const fields = [
     'monthPlan',
     'date','onlineCars',
@@ -726,7 +771,7 @@ STR Контракты 2,6 % / Объявления  2,6 %
     $('addPositiveBtn').addEventListener('click', addPositive);
 
     $('copyBtn').addEventListener('click', async () => {
-      const text = $('output').textContent;
+      const text = window.__reportPlain || $('output').innerText;
       try{
         await navigator.clipboard.writeText(text);
         $('copyBtn').textContent = 'Скопировано ✓';
