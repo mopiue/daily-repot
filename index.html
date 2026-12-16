@@ -125,16 +125,6 @@
     border-radius:999px; padding:1px 9px; font-size:10.5px; margin-left:6px;
     font-weight:700; letter-spacing:.3px;
   }
-  .auto-tag{
-    display:inline-block; background:#f1e6d6; color:#7a5334; border:1px solid #e2d2ba;
-    border-radius:999px; padding:1px 9px; font-size:10.5px; margin-left:6px;
-    font-weight:700; letter-spacing:.3px;
-  }
-  .from-yesterday-tag{
-    display:inline-block; background:#fff1d6; color:#8a5a1c; border:1px solid #f0d8ac;
-    border-radius:999px; padding:1px 9px; font-size:10.5px; margin-left:6px;
-    font-weight:700; letter-spacing:.3px;
-  }
 
   /* Позитив дня */
   .positive-list{display:grid; gap:8px; margin-bottom:10px}
@@ -214,6 +204,10 @@ STR Контракты 2,6 % / Объявления  2,6 %
         <h2>② Базовые данные дня</h2>
         <div class="grid g3">
           <div>
+            <label>Месячный план выдач</label>
+            <input type="number" id="monthPlan" min="0" value="250" placeholder="Например: 300">
+          </div>
+          <div>
             <label>Дата отчёта</label>
             <input type="date" id="date">
           </div>
@@ -222,41 +216,27 @@ STR Контракты 2,6 % / Объявления  2,6 %
             <input type="number" id="onlineCars" min="0" value="0">
           </div>
         </div>
+        <div class="hint">Процент в строке «Выдачи итого» = <b>Выдачи итого (месяц) / Месячный план × 100</b>.</div>
       </div>
 
       <!-- ВЫДАЧИ -->
       <div class="card">
-        <h2>Выдачи (сегодня / месяц)</h2>
+        <h2>Выдачи (сегодня)</h2>
         <div class="grid">
           <div class="row-head"><b>Всего выдач</b><span class="badge" id="badgeTotal">—</span></div>
-          <div class="grid g2">
-            <div><label>Сегодня</label><input type="number" id="issueToday" min="0" value="0"></div>
-            <div><label>Месяц (база)</label><input type="number" id="issueMonthBase" min="0" value="0"></div>
-          </div>
+          <div><label>Сегодня</label><input type="number" id="issueToday" min="0" value="0"></div>
 
           <div class="row-head" style="margin-top:6px"><b>АСП Онлайн</b></div>
-          <div class="grid g2">
-            <div><label>Сегодня</label><input type="number" id="aspOnlineToday" min="0" value="0"></div>
-            <div><label>Месяц (база)</label><input type="number" id="aspOnlineMonthBase" min="0" value="0"></div>
-          </div>
+          <div><label>Сегодня</label><input type="number" id="aspOnlineToday" min="0" value="0"></div>
 
           <div class="row-head" style="margin-top:6px"><b>Мультибренд</b></div>
-          <div class="grid g2">
-            <div><label>Сегодня</label><input type="number" id="multiToday" min="0" value="0"></div>
-            <div><label>Месяц (база)</label><input type="number" id="multiMonthBase" min="0" value="0"></div>
-          </div>
+          <div><label>Сегодня</label><input type="number" id="multiToday" min="0" value="0"></div>
 
           <div class="row-head" style="margin-top:6px"><b>Baic</b></div>
-          <div class="grid g2">
-            <div><label>Сегодня</label><input type="number" id="baicToday" min="0" value="0"></div>
-            <div><label>Месяц (база)</label><input type="number" id="baicMonthBase" min="0" value="0"></div>
-          </div>
+          <div><label>Сегодня</label><input type="number" id="baicToday" min="0" value="0"></div>
 
           <div class="row-head" style="margin-top:6px"><b>Каптив АСП</b></div>
-          <div class="grid g2">
-            <div><label>Сегодня</label><input type="number" id="captivToday" min="0" value="0"></div>
-            <div><label>Месяц (база)</label><input type="number" id="captivMonthBase" min="0" value="0"></div>
-          </div>
+          <div><label>Сегодня</label><input type="number" id="captivToday" min="0" value="0"></div>
         </div>
       </div>
 
@@ -266,47 +246,28 @@ STR Контракты 2,6 % / Объявления  2,6 %
         <div>
           <label>Сбор ВД АСП + Каптив: СЕГОДНЯ, руб. <span class="manual-tag">ВЫ ВВОДИТЕ</span></label>
           <input type="number" id="vdAspToday" min="0" step="1" value="0" placeholder="Например: 73390">
-          <div class="hint">Введите сегодняшнюю сумму из таблицы. Итог = вчерашнее (из отчёта) + сегодня. Остальные ВД-значения берутся из вчерашнего отчёта автоматически.</div>
+          <div class="hint">Введите сегодняшнюю сумму из таблицы "Шт день КСШ".</div>
         </div>
-        <!-- скрытые поля, используемые в расчёте -->
-        <input type="number" id="vdAspMonthBase" class="hidden-input" value="0">
-        <input type="number" id="vdMulti" class="hidden-input" value="0">
-        <input type="number" id="vdPerMultiManual" class="hidden-input" value="0">
       </div>
 
       <!-- КОНТРАКТЫ -->
       <div class="card">
-        <h2>Контракты (сегодня / месяц)</h2>
+        <h2>Контракты (сегодня)</h2>
         <div class="grid">
           <div class="row-head"><b>Контракты итого</b><span class="badge" id="badgeContracts">—</span></div>
-          <div class="grid g2">
-            <div><label>Сегодня</label><input type="number" id="contractTotalToday" min="0" value="0"></div>
-            <div><label>Месяц (база)</label><input type="number" id="contractTotalMonthBase" min="0" value="0"></div>
-          </div>
+          <div><label>Сегодня</label><input type="number" id="contractTotalToday" min="0" value="0"></div>
 
           <div class="row-head" style="margin-top:6px"><b>АСП Онлайн</b></div>
-          <div class="grid g2">
-            <div><label>Сегодня</label><input type="number" id="cAspToday" min="0" value="0"></div>
-            <div><label>Месяц (база)</label><input type="number" id="cAspMonthBase" min="0" value="0"></div>
-          </div>
+          <div><label>Сегодня</label><input type="number" id="cAspToday" min="0" value="0"></div>
 
           <div class="row-head" style="margin-top:6px"><b>Мультибренд</b></div>
-          <div class="grid g2">
-            <div><label>Сегодня</label><input type="number" id="cMultiToday" min="0" value="0"></div>
-            <div><label>Месяц (база)</label><input type="number" id="cMultiMonthBase" min="0" value="0"></div>
-          </div>
+          <div><label>Сегодня</label><input type="number" id="cMultiToday" min="0" value="0"></div>
 
           <div class="row-head" style="margin-top:6px"><b>Baic</b></div>
-          <div class="grid g2">
-            <div><label>Сегодня</label><input type="number" id="cBaicToday" min="0" value="0"></div>
-            <div><label>Месяц (база)</label><input type="number" id="cBaicMonthBase" min="0" value="0"></div>
-          </div>
+          <div><label>Сегодня</label><input type="number" id="cBaicToday" min="0" value="0"></div>
 
           <div class="row-head" style="margin-top:6px"><b>Отказы</b></div>
-          <div class="grid g2">
-            <div><label>Сегодня</label><input type="number" id="cRefToday" min="0" value="0"></div>
-            <div><label>Месяц (база)</label><input type="number" id="cRefMonthBase" min="0" value="0"></div>
-          </div>
+          <div><label>Сегодня</label><input type="number" id="cRefToday" min="0" value="0"></div>
 
           <div class="grid g2" style="margin-top:6px">
             <div><label>Авто под контрактом (всего)</label><input type="number" id="underContract" min="0" value="0"></div>
@@ -319,44 +280,28 @@ STR Контракты 2,6 % / Объявления  2,6 %
         <h2>ТИ и приёмка</h2>
         <div class="grid g2">
           <div><label>Принято ТИ: сегодня</label><input type="number" id="tiToday" min="0" value="0"></div>
-          <div><label>Принято ТИ: месяц (база)</label><input type="number" id="tiMonthBase" min="0" value="0"></div>
         </div>
         <div class="hint">Процент считается как <b>Принято ТИ (месяц) / Выдачи итого (месяц) × 100</b>, округляется до целого.</div>
       </div>
 
       <!-- ВХОДЯЩИЕ ПОКАЗАТЕЛИ -->
       <div class="card">
-        <h2>④ Входящие показатели (сегодня / месяц)</h2>
+        <h2>④ Входящие показатели (сегодня)</h2>
         <div class="grid">
           <div class="row-head"><b>Вх. звонки</b></div>
-          <div class="grid g2">
-            <div><label>Сегодня</label><input type="number" id="inCallsToday" min="0" value="0"></div>
-            <div><label>Месяц (база)</label><input type="number" id="inCallsMonthBase" min="0" value="0"></div>
-          </div>
+          <div><label>Сегодня</label><input type="number" id="inCallsToday" min="0" value="0"></div>
 
           <div class="row-head" style="margin-top:6px"><b>Эл. обращения</b></div>
-          <div class="grid g2">
-            <div><label>Сегодня</label><input type="number" id="inEmailsToday" min="0" value="0"></div>
-            <div><label>Месяц (база)</label><input type="number" id="inEmailsMonthBase" min="0" value="0"></div>
-          </div>
+          <div><label>Сегодня</label><input type="number" id="inEmailsToday" min="0" value="0"></div>
 
           <div class="row-head" style="margin-top:6px"><b>Визиты</b></div>
-          <div class="grid g2">
-            <div><label>Сегодня</label><input type="number" id="inVisitsToday" min="0" value="0"></div>
-            <div><label>Месяц (база)</label><input type="number" id="inVisitsMonthBase" min="0" value="0"></div>
-          </div>
+          <div><label>Сегодня</label><input type="number" id="inVisitsToday" min="0" value="0"></div>
 
           <div class="row-head" style="margin-top:6px"><b>Встречи со звонка</b></div>
-          <div class="grid g2">
-            <div><label>Сегодня</label><input type="number" id="inMeetingsToday" min="0" value="0"></div>
-            <div><label>Месяц (база)</label><input type="number" id="inMeetingsMonthBase" min="0" value="0"></div>
-          </div>
+          <div><label>Сегодня</label><input type="number" id="inMeetingsToday" min="0" value="0"></div>
 
           <div class="row-head" style="margin-top:6px"><b>Диагностики</b></div>
-          <div class="grid g2">
-            <div><label>Сегодня</label><input type="number" id="inDiagToday" min="0" value="0"></div>
-            <div><label>Месяц (база)</label><input type="number" id="inDiagMonthBase" min="0" value="0"></div>
-          </div>
+          <div><label>Сегодня</label><input type="number" id="inDiagToday" min="0" value="0"></div>
         </div>
         <div class="hint">SR считается как <b>Контракты / (Вх. звонки + Эл. обращения)</b> за день и за месяц.</div>
       </div>
@@ -370,6 +315,27 @@ STR Контракты 2,6 % / Объявления  2,6 %
           <span class="hint">Пункты попадут в конец отчёта блоком «Позитив».</span>
         </div>
       </div>
+
+      <!-- СКРЫТЫЕ ПОЛЯ "БАЗА" (заполняются парсером, используются в расчёте) -->
+      <input type="number" id="issueMonthBase" class="hidden-input" value="0">
+      <input type="number" id="aspOnlineMonthBase" class="hidden-input" value="0">
+      <input type="number" id="multiMonthBase" class="hidden-input" value="0">
+      <input type="number" id="baicMonthBase" class="hidden-input" value="0">
+      <input type="number" id="captivMonthBase" class="hidden-input" value="0">
+      <input type="number" id="vdAspMonthBase" class="hidden-input" value="0">
+      <input type="number" id="vdMulti" class="hidden-input" value="0">
+      <input type="number" id="vdPerMultiManual" class="hidden-input" value="0">
+      <input type="number" id="contractTotalMonthBase" class="hidden-input" value="0">
+      <input type="number" id="cAspMonthBase" class="hidden-input" value="0">
+      <input type="number" id="cMultiMonthBase" class="hidden-input" value="0">
+      <input type="number" id="cBaicMonthBase" class="hidden-input" value="0">
+      <input type="number" id="cRefMonthBase" class="hidden-input" value="0">
+      <input type="number" id="tiMonthBase" class="hidden-input" value="0">
+      <input type="number" id="inCallsMonthBase" class="hidden-input" value="0">
+      <input type="number" id="inEmailsMonthBase" class="hidden-input" value="0">
+      <input type="number" id="inVisitsMonthBase" class="hidden-input" value="0">
+      <input type="number" id="inMeetingsMonthBase" class="hidden-input" value="0">
+      <input type="number" id="inDiagMonthBase" class="hidden-input" value="0">
     </div>
 
     <!-- ПРАВАЯ КОЛОНКА -->
@@ -380,7 +346,7 @@ STR Контракты 2,6 % / Объявления  2,6 %
         <button id="copyBtn">Скопировать</button>
         <button class="ghost" id="resetBtn">Сбросить день</button>
       </div>
-      <div class="hint">«Сбросить день» обнуляет поля «сегодня», сохраняя базу.</div>
+      <div class="hint">«Сбросить день» обнуляет поля «сегодня», сохраняя базу и месячный план.</div>
     </div>
   </div>
 </div>
@@ -613,7 +579,9 @@ STR Контракты 2,6 % / Объявления  2,6 %
 
     const issueToday = num('issueToday');
     const onlineCars = num('onlineCars');
-    const issuePctMonth = ratio(issueMonth, onlineCars);
+    // % выдач итого = выдачи итого (месяц) / месячный план
+    const monthPlan = num('monthPlan');
+    const issuePctMonth = ratio(issueMonth, monthPlan);
 
     const inCallsMonth = num('inCallsMonthBase') + num('inCallsToday');
     const inEmailsMonth = num('inEmailsMonthBase') + num('inEmailsToday');
@@ -694,8 +662,9 @@ STR Контракты 2,6 % / Объявления  2,6 %
   }
 
   // ---------- СОХРАНЕНИЕ ----------
-  const STORAGE_KEY = 'asp_kssh_report_v21';
+  const STORAGE_KEY = 'asp_kssh_report_v25';
   const fields = [
+    'monthPlan',
     'date','onlineCars',
     'issueToday','issueMonthBase','aspOnlineToday','aspOnlineMonthBase','multiToday','multiMonthBase',
     'baicToday','baicMonthBase','captivToday','captivMonthBase',
@@ -737,6 +706,7 @@ STR Контракты 2,6 % / Объявления  2,6 %
 
     fields.forEach(id => {
       const el = $(id);
+      if(!el) return;
       el.addEventListener('input', () => { recalc(); save(); });
       el.addEventListener('change', () => { recalc(); save(); });
     });
