@@ -84,7 +84,7 @@
     position:relative;
     overflow:hidden;
   }
-.card .snowcap{
+  .card .snowcap{
     position:absolute; left:0; right:0; bottom:0;
     height:12px; pointer-events:none;
     z-index:1; overflow:hidden;
@@ -163,7 +163,7 @@
     overflow:hidden;
     position:relative;
   }
-.preview .snowcap{
+  .preview .snowcap{
     position:absolute; left:0; right:0; bottom:0;
     height:12px; pointer-events:none; z-index:1; overflow:hidden;
   }
@@ -562,7 +562,11 @@ STR Контракты 2,6 % / Объявления  2,6 %
           <div><label>Сегодня</label><input type="number" id="cRefToday" min="0" value="0"></div>
 
           <div class="grid g2" style="margin-top:6px">
-            <div><label>Авто под контрактом (всего)</label><input type="number" id="underContract" min="0" value="0"></div>
+            <div>
+              <label>Авто под контрактом (расчёт)</label>
+              <input type="number" id="underContract" min="0" value="0" readonly style="background:var(--panel2); opacity:.85;">
+              <div class="hint" style="margin-top:4px;">= Контракты итого − Выдачи итого − Отказы</div>
+            </div>
           </div>
         </div>
       </div>
@@ -765,7 +769,7 @@ STR Контракты 2,6 % / Объявления  2,6 %
   // ================== СУГРОБЫ ==================
   (function snowcaps(){
     const svg = `
-      <svg viewBox="0 0 300 14" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 300 12" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="sc" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#ffffff"/>
@@ -773,11 +777,11 @@ STR Контракты 2,6 % / Объявления  2,6 %
             <stop offset="100%" stop-color="#dbe9f7"/>
           </linearGradient>
         </defs>
-        <path d="M0,6
-                 C30,1 60,8 95,5
-                 C130,1 160,9 195,5
-                 C230,1 260,8 300,5
-                 L300,14 L0,14 Z"
+        <path d="M0,5
+                 C30,1 60,7 95,4
+                 C130,1 160,8 195,4
+                 C230,1 260,7 300,4
+                 L300,12 L0,12 Z"
               fill="url(#sc)"/>
       </svg>`;
 
@@ -1012,6 +1016,10 @@ STR Контракты 2,6 % / Объявления  2,6 %
 
     const tiMonth = num('tiMonthBase') + num('tiToday');
 
+    // Авто под контрактом = Контракты итого (месяц) − Выдачи итого (месяц) − Отказы (месяц)
+    const underContractCalc = Math.max(0, contractTotalMonth - issueMonth - cRefMonth);
+    $('underContract').value = underContractCalc;
+
     const issueToday = num('issueToday');
     const onlineCars = num('onlineCars');
     const monthPlan = num('monthPlan');
@@ -1079,7 +1087,7 @@ STR Контракты 2,6 % / Объявления  2,6 %
     H.push(n(`Мультибренд - ${num('cMultiToday')}/${cMultiMonth}`));
     H.push(n(`Baic - ${num('cBaicToday')}/${cBaicMonth}`));
     H.push(n(`Отказы - ${num('cRefToday')}/${cRefMonth}`));
-    H.push(n(`Авто под контрактом – ${num('underContract')}`));
+    H.push(n(`Авто под контрактом – ${underContractCalc}`));
     H.push(n(' ----------------------------'));
     H.push(n('ТИ и приемка:'));
     H.push(b(`Принято ТИ - ${tiToday}/${tiMonth} (${tiPctMonth}%)`));
@@ -1124,7 +1132,7 @@ STR Контракты 2,6 % / Объявления  2,6 %
     P.push(`Мультибренд - ${num('cMultiToday')}/${cMultiMonth}`);
     P.push(`Baic - ${num('cBaicToday')}/${cBaicMonth}`);
     P.push(`Отказы - ${num('cRefToday')}/${cRefMonth}`);
-    P.push(`Авто под контрактом – ${num('underContract')}`);
+    P.push(`Авто под контрактом – ${underContractCalc}`);
     P.push(' ----------------------------');
     P.push('ТИ и приемка:');
     P.push(`Принято ТИ - ${tiToday}/${tiMonth} (${tiPctMonth}%)`);
@@ -1146,7 +1154,7 @@ STR Контракты 2,6 % / Объявления  2,6 %
   }
 
   // ---------- СОХРАНЕНИЕ ОТЧЁТА ----------
-  const STORAGE_KEY = 'asp_kssh_report_v35';
+  const STORAGE_KEY = 'asp_kssh_report_v36';
   const fields = [
     'monthPlan',
     'date','onlineCars',
@@ -1154,7 +1162,7 @@ STR Контракты 2,6 % / Объявления  2,6 %
     'baicToday','baicMonthBase','captivToday','captivMonthBase',
     'vdAspToday','vdAspMonthBase','vdMulti','vdPerMultiManual',
     'contractTotalToday','contractTotalMonthBase','cAspToday','cAspMonthBase','cMultiToday','cMultiMonthBase',
-    'cBaicToday','cBaicMonthBase','cRefToday','cRefMonthBase','underContract',
+    'cBaicToday','cBaicMonthBase','cRefToday','cRefMonthBase',
     'tiToday','tiMonthBase',
     'inCallsToday','inCallsMonthBase','inEmailsToday','inEmailsMonthBase',
     'inVisitsToday','inVisitsMonthBase','inMeetingsToday','inMeetingsMonthBase',
@@ -1188,7 +1196,8 @@ STR Контракты 2,6 % / Объявления  2,6 %
     { date: '2026-12-16', text: 'Добавлен раздел «Позитив дня» — пункты попадают в конец отчёта.\nКопирование сохраняет жирный и переносы (HTML + plain).' },
     { date: '2026-12-16', text: 'Добавлено поле «Месячный план выдач».\nПроцент в строке «Выдачи итого» теперь = Выдачи итого / Месячный план.' },
     { date: '2026-12-19', text: 'Новогоднее оформление: гирлянда, падающий снег (CSS, без Canvas), сугробы на карточках.' },
-    { date: '2026-12-19', text: 'Добавлено окно «Что нового» со списком обновлений и PIN-защитой редактирования.' }
+    { date: '2026-12-19', text: 'Добавлено окно «Что нового» со списком обновлений и PIN-защитой редактирования.' },
+    { date: '2026-12-19', text: 'Добавлен авторасчёт «Авто под контрактом» = Контракты итого − Выдачи итого − Отказы.' }
   ];
 
   let changelog = [];
