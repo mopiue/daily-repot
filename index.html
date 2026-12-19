@@ -32,18 +32,17 @@
     overflow-x:hidden;
   }
 
-  /* ===== СНЕГ (CSS-анимация, без Canvas) ===== */
+  /* ===== СНЕГ ===== */
   #snowLayer{
     position:fixed; inset:0;
     pointer-events:none;
-    z-index: 9999;            /* поверх всех элементов */
+    z-index: 9999;
     overflow:hidden;
   }
   .snowflake{
     position:absolute;
     top:-10px;
     color:#ffffff;
-    /* голубая тень + лёгкая обводка, чтобы читалось на светлом фоне */
     text-shadow:
       0 0 2px rgba(120,150,190,.75),
       0 0 6px rgba(150,185,225,.55);
@@ -85,11 +84,10 @@
     position:relative;
     overflow:hidden;
   }
-  /* СУГРОБ — внутри карточки, у нижнего края */
-  .card .snowcap{
+.card .snowcap{
     position:absolute; left:0; right:0; bottom:0;
-    height:14px; pointer-events:none;
-    z-index:1;
+    height:12px; pointer-events:none;
+    z-index:1; overflow:hidden;
   }
   .card .snowcap svg{ display:block; width:100%; height:100%; }
 
@@ -127,13 +125,17 @@
     scrollbar-width: thin; scrollbar-color: #d8cbb8 transparent;
   }
   textarea::-webkit-scrollbar,
-  .out::-webkit-scrollbar{ width:7px; height:7px; }
+  .out::-webkit-scrollbar,
+  .modal-body::-webkit-scrollbar{ width:7px; height:7px; }
   textarea::-webkit-scrollbar-track,
-  .out::-webkit-scrollbar-track{ background: transparent; }
+  .out::-webkit-scrollbar-track,
+  .modal-body::-webkit-scrollbar-track{ background: transparent; }
   textarea::-webkit-scrollbar-thumb,
-  .out::-webkit-scrollbar-thumb{ background: #d8cbb8; border-radius: 4px; }
+  .out::-webkit-scrollbar-thumb,
+  .modal-body::-webkit-scrollbar-thumb{ background: #d8cbb8; border-radius: 4px; }
   textarea::-webkit-scrollbar-thumb:hover,
-  .out::-webkit-scrollbar-thumb:hover{ background: #c2b39c; }
+  .out::-webkit-scrollbar-thumb:hover,
+  .modal-body::-webkit-scrollbar-thumb:hover{ background: #c2b39c; }
   .out{ scrollbar-width: thin; scrollbar-color: #d8cbb8 transparent; }
 
   .row-head{
@@ -142,14 +144,28 @@
   }
   .row-head b{color:var(--txt)}
 
+  /* ===== ПРАВАЯ КОЛОНКА: кнопка над блоком "Готовый отчёт" ===== */
+  .preview-col{
+    position: sticky;
+    top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .whats-new-wrap{
+    display:flex;
+    justify-content:center;
+  }
+
   .preview{
     background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
-    padding:18px 18px 22px; position:sticky; top:16px; box-shadow:var(--shadow);
+    padding:18px 18px 22px; box-shadow:var(--shadow);
     overflow:hidden;
+    position:relative;
   }
-  .preview .snowcap{
+.preview .snowcap{
     position:absolute; left:0; right:0; bottom:0;
-    height:14px; pointer-events:none; z-index:1;
+    height:12px; pointer-events:none; z-index:1; overflow:hidden;
   }
   .preview .snowcap svg{ display:block; width:100%; height:100%; }
   .preview > *{ position:relative; z-index:2; }
@@ -224,6 +240,151 @@
 
   .hidden-input{ display:none }
 
+  /* ===== КНОПКА "ЧТО НОВОГО" ===== */
+  #whatsNewBtn{
+    background:linear-gradient(135deg, #fffaf3 0%, #f8ecdc 100%);
+    color:var(--txt);
+    border:1px solid #e2d2ba; border-radius:14px;
+    padding:10px 18px; font-size:12.5px; font-weight:800;
+    letter-spacing:.2px;
+    cursor:pointer;
+    display:inline-flex; align-items:center; gap:8px;
+    box-shadow:
+      0 2px 6px rgba(80,60,40,.12),
+      0 0 0 0 rgba(139,94,60,.35);
+    transition:transform .15s, box-shadow .2s, background .2s;
+  }
+  #whatsNewBtn:hover{
+    background:linear-gradient(135deg, #fff 0%, #fdf3e3 100%);
+    transform:translateY(-2px) scale(1.02);
+    box-shadow:
+      0 6px 18px rgba(80,60,40,.22),
+      0 0 0 0 rgba(139,94,60,.45);
+  }
+  #whatsNewBtn:active{ transform:translateY(0) scale(.98); }
+  #whatsNewBtn .ico{
+    font-size:18px; line-height:1;
+    display:inline-block;
+    transform-origin: 50% 90%;
+    animation: whatsNewSwing 2.6s ease-in-out infinite;
+  }
+  #whatsNewBtn .dot{
+    width:9px; height:9px; border-radius:50%;
+    background:#e6482e;
+    box-shadow:0 0 0 0 rgba(230,72,46,.55);
+    display:none;
+    animation: whatsNewDot 1.6s ease-out infinite;
+  }
+  #whatsNewBtn.has-new .dot{ display:inline-block; }
+  #whatsNewBtn.has-new{
+    border-color:#e6482e;
+    box-shadow:
+      0 2px 10px rgba(230,72,46,.28),
+      0 0 0 0 rgba(230,72,46,.45);
+  }
+
+  @keyframes whatsNewSwing{
+    0%,100%{ transform: rotate(-8deg); }
+    50%    { transform: rotate(8deg); }
+  }
+  @keyframes whatsNewDot{
+    0%   { box-shadow: 0 0 0 0 rgba(230,72,46,.55); }
+    70%  { box-shadow: 0 0 0 10px rgba(230,72,46,0); }
+    100% { box-shadow: 0 0 0 0 rgba(230,72,46,0); }
+  }
+
+  /* ===== МОДАЛЬНОЕ ОКНО ===== */
+  .modal-backdrop{
+    position:fixed; inset:0; z-index:10000;
+    background:rgba(30,24,18,.45);
+    display:none; align-items:center; justify-content:center;
+    padding:20px;
+    backdrop-filter: blur(2px);
+  }
+  .modal-backdrop.open{ display:flex; }
+  .modal{
+    background:var(--panel); border:1px solid var(--line);
+    border-radius:16px; box-shadow:0 20px 60px rgba(30,20,10,.25);
+    width:100%; max-width:640px; max-height:85vh;
+    display:flex; flex-direction:column;
+    overflow:hidden;
+  }
+  .modal-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 18px; border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#fffaf3,#fdf6ec);
+  }
+  .modal-head h3{
+    margin:0; font-size:16px; font-weight:800; color:var(--txt);
+    display:flex; align-items:center; gap:8px;
+  }
+  .modal-head .close{
+    background:transparent; border:1px solid var(--line);
+    width:32px; height:32px; border-radius:9px; cursor:pointer;
+    color:var(--txt); font-size:16px; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:none;
+  }
+  .modal-head .close:hover{ background:var(--panel2); }
+  .modal-body{
+    padding:16px 18px; overflow:auto;
+  }
+  .changelog-item{
+    padding:12px 0; border-bottom:1px dashed var(--line);
+  }
+  .changelog-item:last-child{ border-bottom:none; }
+  .changelog-item .date{
+    font-size:11.5px; color:var(--muted); font-weight:700;
+    text-transform:uppercase; letter-spacing:.5px;
+    margin-bottom:4px;
+  }
+  .changelog-item .text{
+    font-size:13.5px; color:var(--txt);
+    white-space:pre-wrap; line-height:1.55;
+  }
+  .changelog-empty{
+    text-align:center; color:var(--muted); font-size:13px;
+    padding:30px 0;
+  }
+  .modal-foot{
+    padding:12px 18px; border-top:1px solid var(--line);
+    display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between;
+    background:#fdf6ec;
+  }
+  .modal-foot .left, .modal-foot .right{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+
+  .edit-form{
+    display:grid; gap:10px; padding:6px 0 14px;
+    border-bottom:1px dashed var(--line);
+    margin-bottom:14px;
+  }
+  .edit-form .row{ display:grid; gap:10px; grid-template-columns: 160px 1fr; }
+  @media(max-width:600px){ .edit-form .row{ grid-template-columns:1fr; } }
+  .edit-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+
+  /* PIN-диалог */
+  .pin-dialog{
+    position:fixed; inset:0; z-index:10001;
+    background:rgba(30,24,18,.45);
+    display:none; align-items:center; justify-content:center;
+    padding:20px;
+  }
+  .pin-dialog.open{ display:flex; }
+  .pin-box{
+    background:var(--panel); border:1px solid var(--line);
+    border-radius:14px; padding:20px; width:100%; max-width:340px;
+    box-shadow:0 20px 60px rgba(30,20,10,.25);
+  }
+  .pin-box h4{ margin:0 0 8px; font-size:15px; font-weight:800; }
+  .pin-box p{ margin:0 0 12px; font-size:12.5px; color:var(--muted); }
+  .pin-box input{
+    width:100%; background:var(--panel2); border:1px solid var(--line);
+    border-radius:10px; padding:10px 12px; font-size:18px; letter-spacing:4px;
+    text-align:center; font-family: ui-monospace, monospace;
+  }
+  .pin-box .pin-actions{ display:flex; gap:8px; margin-top:12px; justify-content:flex-end; }
+  .pin-error{ color:#c0392b; font-size:12px; margin-top:8px; min-height:16px; }
+
   /* ===== АНИМАЦИИ ===== */
   @keyframes flSpin{
     0%{ transform:rotate(0deg) }
@@ -242,6 +403,7 @@
     #snowLayer{ display:none; }
     .bulb-glow{ animation:none; }
     h1 .flake{ animation:none; }
+    #whatsNewBtn .ico, #whatsNewBtn .dot{ animation:none !important; }
   }
 </style>
 </head>
@@ -469,14 +631,60 @@ STR Контракты 2,6 % / Объявления  2,6 %
     </div>
 
     <!-- ПРАВАЯ КОЛОНКА -->
-    <div class="preview">
-      <h3>Готовый отчёт</h3>
-      <div class="out" id="output"></div>
-      <div class="actions">
-        <button id="copyBtn">Скопировать</button>
-        <button class="ghost" id="resetBtn">Сбросить день</button>
+    <div class="preview-col">
+      <!-- КНОПКА "ЧТО НОВОГО" — над блоком -->
+      <div class="whats-new-wrap">
+        <button id="whatsNewBtn" title="Список последних обновлений">
+          <span class="ico">📜</span>
+          <span>Что нового</span>
+          <span class="dot" id="whatsNewDot"></span>
+        </button>
       </div>
-      <div class="hint">«Сбросить день» обнуляет поля «сегодня», сохраняя базу и месячный план.</div>
+
+      <div class="preview">
+        <h3>Готовый отчёт</h3>
+        <div class="out" id="output"></div>
+        <div class="actions">
+          <button id="copyBtn">Скопировать</button>
+          <button class="ghost" id="resetBtn">Сбросить день</button>
+        </div>
+        <div class="hint">«Сбросить день» обнуляет поля «сегодня», сохраняя базу и месячный план.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== МОДАЛЬНОЕ ОКНО "ЧТО НОВОГО" ===== -->
+<div class="modal-backdrop" id="whatsNewModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
+    <div class="modal-head">
+      <h3 id="whatsNewTitle">📜 Список обновлений</h3>
+      <button class="close" id="whatsNewClose" title="Закрыть">✕</button>
+    </div>
+    <div class="modal-body" id="changelogBody"></div>
+    <div class="modal-foot">
+      <div class="left">
+        <button class="small ghost" id="changelogExportBtn">Экспорт JSON</button>
+        <button class="small ghost" id="changelogImportBtn">Импорт JSON</button>
+        <button class="small ghost" id="pinSetupBtn" title="Настроить PIN для редактирования">⚙ PIN</button>
+      </div>
+      <div class="right">
+        <button class="small" id="changelogEditBtn">✎ Редактировать</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PIN-ДИАЛОГ ===== -->
+<div class="pin-dialog" id="pinDialog">
+  <div class="pin-box">
+    <h4 id="pinDialogTitle">Введите PIN</h4>
+    <p id="pinDialogDesc">PIN нужен для редактирования списка обновлений.</p>
+    <input type="password" id="pinInput" inputmode="numeric" maxlength="8" placeholder="••••">
+    <div class="pin-error" id="pinError"></div>
+    <div class="pin-actions">
+      <button class="ghost small" id="pinCancel">Отмена</button>
+      <button class="small" id="pinOk">ОК</button>
     </div>
   </div>
 </div>
@@ -530,7 +738,7 @@ STR Контракты 2,6 % / Объявления  2,6 %
     }
   })();
 
-  // ================== СНЕГ (CSS, без Canvas) ==================
+  // ================== СНЕГ ==================
   (function snow(){
     const layer = document.getElementById('snowLayer');
     const N = 70;
@@ -539,10 +747,10 @@ STR Контракты 2,6 % / Объявления  2,6 %
       const el = document.createElement('div');
       el.className = 'snowflake' + (i % 3 === 0 ? ' cold' : '');
       el.textContent = chars[i % chars.length];
-      const size = 10 + Math.random()*12;      // 10–22px
-      const dur = 9 + Math.random()*14;        // 9–23s
-      const delay = -Math.random()*dur;        // стартуем «в середине»
-      const left = Math.random()*100;          // %
+      const size = 10 + Math.random()*12;
+      const dur = 9 + Math.random()*14;
+      const delay = -Math.random()*dur;
+      const left = Math.random()*100;
       const drift = (Math.random()*40 - 20).toFixed(0) + 'px';
       el.style.left = left + '%';
       el.style.fontSize = size.toFixed(1) + 'px';
@@ -554,7 +762,7 @@ STR Контракты 2,6 % / Объявления  2,6 %
     }
   })();
 
-  // ================== СУГРОБЫ (SVG-шапки внутри карточек) ==================
+  // ================== СУГРОБЫ ==================
   (function snowcaps(){
     const svg = `
       <svg viewBox="0 0 300 14" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -937,8 +1145,8 @@ STR Контракты 2,6 % / Объявления  2,6 %
     window.__reportPlain = P.join('\n');
   }
 
-  // ---------- СОХРАНЕНИЕ ----------
-  const STORAGE_KEY = 'asp_kssh_report_v31';
+  // ---------- СОХРАНЕНИЕ ОТЧЁТА ----------
+  const STORAGE_KEY = 'asp_kssh_report_v35';
   const fields = [
     'monthPlan',
     'date','onlineCars',
@@ -970,6 +1178,319 @@ STR Контракты 2,6 % / Объявления  2,6 %
     }catch(e){}
   }
 
+  // ================== CHANGELOG + PIN + МОДАЛКА ==================
+  const CHANGELOG_KEY = 'asp_kssh_changelog_v1';
+  const PIN_KEY = 'asp_kssh_pin_v1';
+  const SEEN_KEY = 'asp_kssh_changelog_seen_v1';
+
+  const DEFAULT_CHANGELOG = [
+    { date: '2026-12-16', text: 'Добавлены входящие показатели (звонки, эл. обращения, визиты, встречи, диагностики).\nSR считается как Контракты / (Вх. звонки + Эл. обращения).' },
+    { date: '2026-12-16', text: 'Добавлен раздел «Позитив дня» — пункты попадают в конец отчёта.\nКопирование сохраняет жирный и переносы (HTML + plain).' },
+    { date: '2026-12-16', text: 'Добавлено поле «Месячный план выдач».\nПроцент в строке «Выдачи итого» теперь = Выдачи итого / Месячный план.' },
+    { date: '2026-12-19', text: 'Новогоднее оформление: гирлянда, падающий снег (CSS, без Canvas), сугробы на карточках.' },
+    { date: '2026-12-19', text: 'Добавлено окно «Что нового» со списком обновлений и PIN-защитой редактирования.' }
+  ];
+
+  let changelog = [];
+  let changelogEditMode = false;
+
+  function loadChangelog(){
+    try{
+      const raw = localStorage.getItem(CHANGELOG_KEY);
+      if(raw){
+        const parsed = JSON.parse(raw);
+        if(Array.isArray(parsed) && parsed.length){
+          changelog = parsed;
+          return;
+        }
+      }
+    }catch(e){}
+    changelog = DEFAULT_CHANGELOG.slice();
+    saveChangelog();
+  }
+  function saveChangelog(){
+    try{ localStorage.setItem(CHANGELOG_KEY, JSON.stringify(changelog)); }catch(e){}
+  }
+
+  function loadSeenCount(){
+    try{ return parseInt(localStorage.getItem(SEEN_KEY) || '0', 10) || 0; }catch(e){ return 0; }
+  }
+  function saveSeenCount(n){
+    try{ localStorage.setItem(SEEN_KEY, String(n)); }catch(e){}
+  }
+  function updateWhatsNewDot(){
+    const btn = $('whatsNewBtn');
+    if(!btn) return;
+    const seen = loadSeenCount();
+    if(changelog.length > seen) btn.classList.add('has-new');
+    else btn.classList.remove('has-new');
+  }
+
+  // ----- Рендер списка в модалке -----
+  function renderChangelog(){
+    const body = $('changelogBody');
+    body.innerHTML = '';
+
+    if(changelogEditMode){
+      const form = document.createElement('div');
+      form.className = 'edit-form';
+      form.innerHTML = `
+        <div class="row">
+          <div>
+            <label>Дата</label>
+            <input type="date" id="newDate" value="${new Date().toISOString().slice(0,10)}">
+          </div>
+          <div>
+            <label>Что обновилось</label>
+            <textarea id="newText" placeholder="Например: Добавлен раздел X, теперь Y считается как Z" style="min-height:70px"></textarea>
+          </div>
+        </div>
+        <div class="edit-actions">
+          <button class="ok small" id="addEntryBtn">+ Добавить</button>
+        </div>
+      `;
+      body.appendChild(form);
+
+      const addBtn = form.querySelector('#addEntryBtn');
+      addBtn.addEventListener('click', () => {
+        const d = form.querySelector('#newDate').value;
+        const t = form.querySelector('#newText').value.trim();
+        if(!t){ form.querySelector('#newText').focus(); return; }
+        changelog.unshift({ date: d || new Date().toISOString().slice(0,10), text: t });
+        saveChangelog();
+        renderChangelog();
+        updateWhatsNewDot();
+      });
+    }
+
+    if(changelog.length === 0){
+      const empty = document.createElement('div');
+      empty.className = 'changelog-empty';
+      empty.textContent = 'Пока нет записей об обновлениях.';
+      body.appendChild(empty);
+      return;
+    }
+
+    const sorted = changelog.slice().sort((a,b) => (b.date || '').localeCompare(a.date || ''));
+
+    sorted.forEach((item) => {
+      const div = document.createElement('div');
+      div.className = 'changelog-item';
+
+      const dateDiv = document.createElement('div');
+      dateDiv.className = 'date';
+      dateDiv.textContent = item.date ? item.date.split('-').reverse().join('.') : '—';
+
+      const textDiv = document.createElement('div');
+      textDiv.className = 'text';
+      textDiv.textContent = item.text;
+
+      div.appendChild(dateDiv);
+      div.appendChild(textDiv);
+
+      if(changelogEditMode){
+        const del = document.createElement('button');
+        del.className = 'small ghost';
+        del.style.marginTop = '6px';
+        del.textContent = 'Удалить';
+        del.addEventListener('click', () => {
+          const origIdx = changelog.indexOf(item);
+          if(origIdx >= 0){ changelog.splice(origIdx, 1); saveChangelog(); renderChangelog(); updateWhatsNewDot(); }
+        });
+        div.appendChild(del);
+      }
+
+      body.appendChild(div);
+    });
+  }
+
+  // ----- Открытие/закрытие модалки -----
+  function openModal(){
+    $('whatsNewModal').classList.add('open');
+    $('whatsNewModal').setAttribute('aria-hidden','false');
+    renderChangelog();
+    saveSeenCount(changelog.length);
+    updateWhatsNewDot();
+  }
+  function closeModal(){
+    $('whatsNewModal').classList.remove('open');
+    $('whatsNewModal').setAttribute('aria-hidden','true');
+    changelogEditMode = false;
+    $('changelogEditBtn').textContent = '✎ Редактировать';
+  }
+
+  // ----- PIN -----
+  function getPin(){
+    try{ return localStorage.getItem(PIN_KEY) || ''; }catch(e){ return ''; }
+  }
+  function setPin(pin){
+    try{ localStorage.setItem(PIN_KEY, pin); }catch(e){}
+  }
+
+  let pinCallback = null;
+  let pinMode = 'ask';
+
+  function openPinDialog(mode, callback){
+    pinMode = mode;
+    pinCallback = callback;
+    const dlg = $('pinDialog');
+    const title = $('pinDialogTitle');
+    const desc = $('pinDialogDesc');
+    if(mode === 'setup'){
+      title.textContent = 'Задайте PIN';
+      desc.textContent = 'Придумайте PIN (4–8 цифр). Он понадобится для редактирования списка обновлений. Запомните его — восстановить нельзя.';
+    } else {
+      title.textContent = 'Введите PIN';
+      desc.textContent = 'Введите PIN, чтобы редактировать список обновлений.';
+    }
+    $('pinInput').value = '';
+    $('pinError').textContent = '';
+    dlg.classList.add('open');
+    setTimeout(() => $('pinInput').focus(), 50);
+  }
+  function closePinDialog(){
+    $('pinDialog').classList.remove('open');
+    pinCallback = null;
+    $('pinInput').value = '';
+    $('pinError').textContent = '';
+  }
+  function submitPin(){
+    const val = $('pinInput').value.trim();
+    const err = $('pinError');
+    if(pinMode === 'setup'){
+      if(!/^\d{4,8}$/.test(val)){
+        err.textContent = 'PIN должен быть 4–8 цифр.';
+        return;
+      }
+      setPin(val);
+      err.textContent = '';
+      const cb = pinCallback;
+      closePinDialog();
+      if(cb) cb(true);
+    } else {
+      if(val !== getPin()){
+        err.textContent = 'Неверный PIN.';
+        return;
+      }
+      const cb = pinCallback;
+      closePinDialog();
+      if(cb) cb(true);
+    }
+  }
+
+  // ----- Кнопки модалки -----
+  function setupWhatsNew(){
+    loadChangelog();
+    updateWhatsNewDot();
+
+    $('whatsNewBtn').addEventListener('click', openModal);
+    $('whatsNewClose').addEventListener('click', closeModal);
+    $('whatsNewModal').addEventListener('click', (e) => {
+      if(e.target === $('whatsNewModal')) closeModal();
+    });
+
+    $('changelogEditBtn').addEventListener('click', () => {
+      const pin = getPin();
+      if(!pin){
+        openPinDialog('setup', (ok) => {
+          if(ok){
+            changelogEditMode = true;
+            $('changelogEditBtn').textContent = '✕ Готово';
+            renderChangelog();
+          }
+        });
+        return;
+      }
+      if(changelogEditMode){
+        changelogEditMode = false;
+        $('changelogEditBtn').textContent = '✎ Редактировать';
+        renderChangelog();
+        return;
+      }
+      openPinDialog('verify', (ok) => {
+        if(ok){
+          changelogEditMode = true;
+          $('changelogEditBtn').textContent = '✕ Готово';
+          renderChangelog();
+        }
+      });
+    });
+
+    $('changelogExportBtn').addEventListener('click', () => {
+      const data = JSON.stringify(changelog, null, 2);
+      const blob = new Blob([data], {type: 'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'changelog.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    $('changelogImportBtn').addEventListener('click', () => {
+      const pin = getPin();
+      if(!pin){
+        openPinDialog('setup', () => {});
+        return;
+      }
+      openPinDialog('verify', (ok) => {
+        if(!ok) return;
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.json,application/json';
+        input.addEventListener('change', () => {
+          const file = input.files[0];
+          if(!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try{
+              const parsed = JSON.parse(String(reader.result));
+              if(!Array.isArray(parsed)) throw new Error('Не массив');
+              const clean = parsed.filter(x => x && typeof x.text === 'string');
+              if(!clean.length) throw new Error('Пустой список');
+              changelog = clean.map(x => ({ date: x.date || '', text: x.text }));
+              saveChangelog();
+              renderChangelog();
+              updateWhatsNewDot();
+            }catch(err){
+              alert('Не удалось импортировать: ' + err.message);
+            }
+          };
+          reader.readAsText(file);
+        });
+        input.click();
+      });
+    });
+
+    $('pinCancel').addEventListener('click', closePinDialog);
+    $('pinOk').addEventListener('click', submitPin);
+    $('pinInput').addEventListener('keydown', (e) => {
+      if(e.key === 'Enter') submitPin();
+    });
+
+    $('pinSetupBtn').addEventListener('click', () => {
+      const pin = getPin();
+      if(!pin){
+        openPinDialog('setup', () => {});
+        return;
+      }
+      if(confirm('PIN уже задан. Хотите сменить его? Понадобится ввести текущий.')){
+        openPinDialog('verify', (ok) => {
+          if(ok){
+            setTimeout(() => openPinDialog('setup', () => {}), 100);
+          }
+        });
+      }
+    });
+
+    $('pinDialog').addEventListener('click', (e) => {
+      if(e.target === $('pinDialog')) closePinDialog();
+    });
+  }
+
+  // ================== ИНИЦИАЛИЗАЦИЯ ==================
   function init(){
     if(!$('date').value){
       const d = new Date();
@@ -1047,6 +1568,8 @@ STR Контракты 2,6 % / Объявления  2,6 %
       renderPositive();
       recalc(); save();
     });
+
+    setupWhatsNew();
   }
 
   document.addEventListener('DOMContentLoaded', init);
