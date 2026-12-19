@@ -23,13 +23,13 @@
     --shadow:0 1px 2px rgba(80,60,40,.05), 0 10px 28px rgba(80,60,40,.08);
   }
   *{box-sizing:border-box}
+  html,body{ max-width:100%; overflow-x:hidden; }
   body{
     margin:0; background:var(--bg); color:var(--txt);
     font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
     font-size:14px; line-height:1.45;
     position:relative;
     min-height:100vh;
-    overflow-x:hidden;
   }
 
   /* ===== СНЕГ ===== */
@@ -71,6 +71,7 @@
   h1{
     font-size:22px; margin:0 0 4px; letter-spacing:.2px; font-weight:800; color:var(--txt);
     display:flex; align-items:center; gap:8px;
+    flex-wrap: wrap;
   }
   h1 .flake{ display:inline-block; animation:flSpin 8s linear infinite; color:#7bb3e0; }
   .sub{color:var(--muted); font-size:13px; margin-bottom:24px}
@@ -102,15 +103,21 @@
   .g2{grid-template-columns:1fr 1fr}
   .g3{grid-template-columns:1fr 1fr 1fr}
   .g4{grid-template-columns:repeat(4,1fr)}
-  @media(max-width:600px){ .g2,.g3,.g4{grid-template-columns:1fr 1fr} }
+  @media(max-width:600px){
+    .g2,.g3,.g4{grid-template-columns:1fr}
+  }
 
   label{display:block; font-size:12px; color:var(--muted); margin-bottom:5px; letter-spacing:.2px}
   input[type=text], input[type=number], input[type=date], textarea{
-    width:100%; background:var(--panel2); border:1px solid var(--line);
+    width:100%; max-width:100%; min-width:0;
+    background:var(--panel2); border:1px solid var(--line);
     color:var(--txt); border-radius:11px; padding:9px 11px; font-size:13.5px;
     outline:none; transition:border-color .15s, box-shadow .15s, background .15s;
     font-variant-numeric: tabular-nums;
+    -webkit-appearance: none;
+    appearance: none;
   }
+  input[type=date]{ min-height: 40px; }
   input::placeholder, textarea::placeholder{ color:#b7a99a }
   input:hover, textarea:hover{ background:#fffaf3 }
   input:focus, textarea:focus{
@@ -141,6 +148,8 @@
   .row-head{
     display:flex; justify-content:space-between; align-items:center;
     font-size:12px; color:var(--muted); margin-bottom:6px;
+    flex-wrap: wrap;
+    gap: 6px;
   }
   .row-head b{color:var(--txt)}
 
@@ -196,6 +205,7 @@
     transition:background .15s, transform .05s, box-shadow .15s;
     box-shadow:0 1px 0 rgba(255,255,255,.25) inset, 0 2px 6px rgba(80,60,40,.15);
     position:relative;
+    max-width: 100%;
   }
   button:hover{ background:var(--accent2) }
   button:active{ transform:translateY(1px) }
@@ -212,6 +222,7 @@
     display:inline-block; background:#f1e6d6; border:1px solid #e2d2ba;
     border-radius:999px; padding:2px 10px; font-size:11px; color:var(--accent2);
     margin-left:8px; font-weight:700;
+    white-space: nowrap;
   }
   .badge::before{ content:"❄ "; color:#9cc4e6; }
   .manual-tag{
@@ -224,18 +235,20 @@
   .positive-list{display:grid; gap:8px; margin-bottom:10px}
   .positive-item{
     display:flex; gap:8px; align-items:center;
+    min-width: 0;
   }
   .positive-item .num{
     width:22px; text-align:right; color:var(--muted); font-size:12px; flex:0 0 auto;
   }
-  .positive-item input{ flex:1 1 auto }
+  .positive-item input{ flex:1 1 auto; min-width: 0; }
   .positive-item .del{
     background:transparent; color:#a25a3d; border:1px solid #e7c9b8;
     border-radius:9px; padding:6px 9px; font-size:12px; font-weight:700;
     cursor:pointer; box-shadow:none;
+    flex: 0 0 auto;
   }
   .positive-item .del:hover{ background:#fbeee6 }
-  .positive-actions{display:flex; gap:8px; align-items:center}
+  .positive-actions{display:flex; gap:8px; align-items:center; flex-wrap: wrap;}
   .positive-actions .hint{margin-top:0}
 
   .hidden-input{ display:none }
@@ -405,13 +418,45 @@
     h1 .flake{ animation:none; }
     #whatsNewBtn .ico, #whatsNewBtn .dot{ animation:none !important; }
   }
+
+  /* ===== МОБИЛЬНАЯ АДАПТАЦИЯ ===== */
+  @media(max-width:1000px){
+    .preview-col{ position: static; }
+  }
+  @media(max-width:600px){
+    .wrap{ padding: 62px 12px 48px; }
+    h1{ font-size: 19px; }
+    .sub{ font-size: 12px; margin-bottom: 16px; }
+    .card{ padding: 14px 12px 18px; margin-bottom: 16px; }
+    .card h2{ font-size: 12px; }
+    .layout{ gap: 16px; }
+    .preview{ padding: 14px 12px 18px; }
+    /* Гирлянда: на узких экранах делаем ниже, чтобы не сплющивалась */
+    #garland{ height: 40px; }
+    #garland svg{ height: 40px; }
+    /* Кнопка "Что нового" — не растягивается */
+    #whatsNewBtn{ padding: 8px 12px; font-size: 12px; }
+    /* Модалка — на всю ширину */
+    .modal-backdrop{ padding: 10px; }
+    .modal{ max-height: 90vh; }
+    .modal-head{ padding: 12px 14px; }
+    .modal-body{ padding: 12px 14px; }
+    .modal-foot{ padding: 10px 14px; }
+    /* Поля ввода — на всю ширину */
+    .g2, .g3, .g4{ grid-template-columns: 1fr; }
+    /* Кнопки — на всю ширину */
+    .actions{ flex-direction: column; align-items: stretch; }
+    .actions button{ width: 100%; }
+    /* Скрываем декоративную снежинку в .out, чтобы не мешала */
+    .out::before{ display: none; }
+  }
 </style>
 </head>
 <body>
 
 <!-- ===== ГИРЛЯНДА ===== -->
 <div id="garland" aria-hidden="true">
-  <svg viewBox="0 0 1200 56" preserveAspectRatio="none">
+  <svg viewBox="0 0 1200 56" preserveAspectRatio="xMidYMid meet">
     <defs>
       <radialGradient id="gAmber" cx="50%" cy="40%" r="60%">
         <stop offset="0%" stop-color="#fff6d8"/>
@@ -1203,7 +1248,24 @@ STR Контракты 2,6 % / Объявления  2,6 %
   let changelog = [];
   let changelogEditMode = false;
 
-  function loadChangelog(){
+  // Пытаемся загрузить общий changelog.json (для GitHub Pages),
+  // если нет — fallback на localStorage / DEFAULT_CHANGELOG.
+  async function loadChangelog(){
+    // 1) пробуем внешний файл
+    try{
+      const resp = await fetch('changelog.json', { cache: 'no-store' });
+      if(resp.ok){
+        const data = await resp.json();
+        if(Array.isArray(data) && data.length){
+          changelog = data.filter(x => x && typeof x.text === 'string')
+                         .map(x => ({ date: x.date || '', text: x.text }));
+          saveChangelog();
+          return;
+        }
+      }
+    }catch(e){ /* ignore */ }
+
+    // 2) localStorage
     try{
       const raw = localStorage.getItem(CHANGELOG_KEY);
       if(raw){
@@ -1214,6 +1276,8 @@ STR Контракты 2,6 % / Объявления  2,6 %
         }
       }
     }catch(e){}
+
+    // 3) default
     changelog = DEFAULT_CHANGELOG.slice();
     saveChangelog();
   }
@@ -1235,7 +1299,6 @@ STR Контракты 2,6 % / Объявления  2,6 %
     else btn.classList.remove('has-new');
   }
 
-  // ----- Рендер списка в модалке -----
   function renderChangelog(){
     const body = $('changelogBody');
     body.innerHTML = '';
@@ -1313,7 +1376,6 @@ STR Контракты 2,6 % / Объявления  2,6 %
     });
   }
 
-  // ----- Открытие/закрытие модалки -----
   function openModal(){
     $('whatsNewModal').classList.add('open');
     $('whatsNewModal').setAttribute('aria-hidden','false');
@@ -1389,7 +1451,6 @@ STR Контракты 2,6 % / Объявления  2,6 %
 
   // ----- Кнопки модалки -----
   function setupWhatsNew(){
-    loadChangelog();
     updateWhatsNewDot();
 
     $('whatsNewBtn').addEventListener('click', openModal);
@@ -1579,6 +1640,9 @@ STR Контракты 2,6 % / Объявления  2,6 %
     });
 
     setupWhatsNew();
+    loadChangelog().then(() => {
+      updateWhatsNewDot();
+    });
   }
 
   document.addEventListener('DOMContentLoaded', init);
