@@ -154,7 +154,7 @@
   }
   .row-head b{color:var(--txt)}
 
-  /* ===== ПРАВАЯ КОЛОНКА: кнопка над блоком "Готовый отчёт" ===== */
+  /* ===== ПРАВАЯ КОЛОНКА ===== */
   .preview-col{
     position: sticky;
     top: 16px;
@@ -432,7 +432,6 @@
     .card h2{ font-size: 12px; }
     .layout{ gap: 16px; }
     .preview{ padding: 14px 12px 18px; }
-    /* Гирлянда: на мобильных оставляем высокую, чтобы лампочки были крупнее */
     #garland{ height: 72px; }
     #garland svg{ height: 100%; }
     #whatsNewBtn{ padding: 8px 12px; font-size: 12px; }
@@ -1228,9 +1227,14 @@ STR Контракты 2,6 % / Объявления  2,6 %
   }
 
   // ================== CHANGELOG + PIN + МОДАЛКА ==================
-  const CHANGELOG_KEY = 'asp_kssh_changelog_v1';
+  // ⚠️ ЗАМЕНИТЕ НА ВАШ BIN ID ИЗ URL ВАШЕГО BIN НА JSONBIN.IO
+  const JSONBIN_BIN_ID = '6b2693d51b791d55a1ff037c';
+  const JSONBIN_ACCESS_KEY = '$2a$10$xfYJs49.PZZZEpumzwN0Cu2.6YkSyU6PlUCnVCfuJ.jAN2ujuEUj2';
+  const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
+
   const PIN_KEY = 'asp_kssh_pin_v1';
   const SEEN_KEY = 'asp_kssh_changelog_seen_v1';
+  const LOCAL_CHANGELOG_KEY = 'asp_kssh_changelog_local_v1';
 
   const DEFAULT_CHANGELOG = [
     { date: '2026-12-16', text: 'Добавлены входящие показатели (звонки, эл. обращения, визиты, встречи, диагностики).\nSR считается как Контракты / (Вх. звонки + Эл. обращения).' },
@@ -1239,28 +1243,35 @@ STR Контракты 2,6 % / Объявления  2,6 %
     { date: '2026-12-19', text: 'Новогоднее оформление: гирлянда, падающий снег (CSS, без Canvas), сугробы на карточках.' },
     { date: '2026-12-19', text: 'Добавлено окно «Что нового» со списком обновлений и PIN-защитой редактирования.' },
     { date: '2026-12-19', text: 'Добавлен авторасчёт «Авто под контрактом» = Контракты итого − Выдачи итого − Отказы.' },
-    { date: '2026-12-19', text: 'Гирлянда растягивается на всю ширину; на мобильных — выше, чтобы лампочки не были мелкими.' }
+    { date: '2026-12-19', text: 'Гирлянда растягивается на всю ширину; на мобильных — выше, чтобы лампочки не были мелкими.' },
+    { date: '2026-12-19', text: 'Список обновлений теперь общий через jsonbin.io — виден всем пользователям.' }
   ];
 
   let changelog = [];
   let changelogEditMode = false;
 
   async function loadChangelog(){
+    // 1) jsonbin
     try{
-      const resp = await fetch('changelog.json', { cache: 'no-store' });
+      const resp = await fetch(JSONBIN_URL + '/latest', {
+        headers: { 'X-Access-Key': JSONBIN_ACCESS_KEY },
+        cache: 'no-store'
+      });
       if(resp.ok){
-        const data = await resp.json();
+        const json = await resp.json();
+        const data = json.record || json;
         if(Array.isArray(data) && data.length){
           changelog = data.filter(x => x && typeof x.text === 'string')
                          .map(x => ({ date: x.date || '', text: x.text }));
-          saveChangelog();
+          saveLocalChangelog();
           return;
         }
       }
-    }catch(e){}
+    }catch(e){ /* ignore */ }
 
+    // 2) localStorage
     try{
-      const raw = localStorage.getItem(CHANGELOG_KEY);
+      const raw = localStorage.getItem(LOCAL_CHANGELOG_KEY);
       if(raw){
         const parsed = JSON.parse(raw);
         if(Array.isArray(parsed) && parsed.length){
@@ -1270,11 +1281,37 @@ STR Контракты 2,6 % / Объявления  2,6 %
       }
     }catch(e){}
 
+    // 3) default
     changelog = DEFAULT_CHANGELOG.slice();
-    saveChangelog();
+    saveLocalChangelog();
   }
-  function saveChangelog(){
-    try{ localStorage.setItem(CHANGELOG_KEY, JSON.stringify(changelog)); }catch(e){}
+
+  async function saveChangelogToCloud(){
+    try{
+      const resp = await fetch(JSONBIN_URL, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Access-Key': JSONBIN_ACCESS_KEY
+        },
+        body: JSON.stringify(changelog)
+      });
+      if(!resp.ok){
+        console.warn('jsonbin save failed:', resp.status);
+        saveLocalChangelog();
+        return false;
+      }
+      saveLocalChangelog();
+      return true;
+    }catch(e){
+      console.warn('jsonbin save error:', e);
+      saveLocalChangelog();
+      return false;
+    }
+  }
+
+  function saveLocalChangelog(){
+    try{ localStorage.setItem(LOCAL_CHANGELOG_KEY, JSON.stringify(changelog)); }catch(e){}
   }
 
   function loadSeenCount(){
@@ -1316,12 +1353,12 @@ STR Контракты 2,6 % / Объявления  2,6 %
       body.appendChild(form);
 
       const addBtn = form.querySelector('#addEntryBtn');
-      addBtn.addEventListener('click', () => {
+      addBtn.addEventListener('click', async () => {
         const d = form.querySelector('#newDate').value;
         const t = form.querySelector('#newText').value.trim();
         if(!t){ form.querySelector('#newText').focus(); return; }
         changelog.unshift({ date: d || new Date().toISOString().slice(0,10), text: t });
-        saveChangelog();
+        await saveChangelogToCloud();
         renderChangelog();
         updateWhatsNewDot();
       });
@@ -1357,9 +1394,14 @@ STR Контракты 2,6 % / Объявления  2,6 %
         del.className = 'small ghost';
         del.style.marginTop = '6px';
         del.textContent = 'Удалить';
-        del.addEventListener('click', () => {
+        del.addEventListener('click', async () => {
           const origIdx = changelog.indexOf(item);
-          if(origIdx >= 0){ changelog.splice(origIdx, 1); saveChangelog(); renderChangelog(); updateWhatsNewDot(); }
+          if(origIdx >= 0){
+            changelog.splice(origIdx, 1);
+            await saveChangelogToCloud();
+            renderChangelog();
+            updateWhatsNewDot();
+          }
         });
         div.appendChild(del);
       }
@@ -1505,14 +1547,14 @@ STR Контракты 2,6 % / Объявления  2,6 %
           const file = input.files[0];
           if(!file) return;
           const reader = new FileReader();
-          reader.onload = () => {
+          reader.onload = async () => {
             try{
               const parsed = JSON.parse(String(reader.result));
               if(!Array.isArray(parsed)) throw new Error('Не массив');
               const clean = parsed.filter(x => x && typeof x.text === 'string');
               if(!clean.length) throw new Error('Пустой список');
               changelog = clean.map(x => ({ date: x.date || '', text: x.text }));
-              saveChangelog();
+              await saveChangelogToCloud();
               renderChangelog();
               updateWhatsNewDot();
             }catch(err){
